@@ -203,6 +203,7 @@ const DES={
 };
 function designOf(c){
   if(c._d&&DES[c._d])return c._d;
+  if(DES[c.color])return c.color; // desain yang muncul di layar pengirim
   const k=Object.keys(DES),s=String(c.id??c.created_at??Math.random());
   let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
   return k[(h>>>0)%k.length];
