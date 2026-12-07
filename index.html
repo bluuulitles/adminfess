@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin Confess</title>
+<style>
+:root{--bg:#fff5f9;--card:#fff;--tx:#2a1a24;--mut:#8a6f7d;--ac:#ff5f9e;--bd:#f3d3e2}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1218;--card:#2a1d25;--tx:#f7e8f0;--mut:#b99aab;--bd:#4a3340}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0 2px}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+label:first-child{margin-top:0}
+input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-size:16px}
+.go{width:100%;margin-top:14px;padding:12px;border:0;border-radius:12px;background:var(--ac);color:#fff;font-size:16px;font-weight:600}
+.go:disabled{opacity:.5}
+.sm{padding:8px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:13px}
+.sm.pri{background:var(--ac);color:#fff;border-color:var(--ac)}
+canvas{width:100%;height:auto;border-radius:12px;display:block}
+.row{display:flex;gap:8px;margin-top:8px;align-items:center}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.msg{font-size:14px;color:var(--mut);padding:8px 0}
+.err{color:#e5484d}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>🛠 Admin Confess</h1><button class="sm hide" id="out">Keluar</button></div>
+
+  <section id="login" class="box">
+    <label>Email admin</label><input id="em" type="email" autocomplete="username">
+    <label>Password</label><input id="pw" type="password" autocomplete="current-password">
+    <div id="lerr" class="msg err"></div>
+    <button class="go" id="in">Masuk</button>
+  </section>
+
+  <section id="dash" class="hide">
+    <div class="row" style="justify-content:space-between"><div class="msg" id="cnt">Memuat…</div><button class="sm" id="ref">Muat ulang</button></div>
+    <div id="list"></div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
+<script>
+// ====== ISI DENGAN DATA SUPABASE KAMU ======
+const SUPABASE_URL='https://gzzhlssvfesgfrkmybmr.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_W3-pnQGsdVF8MHoDv_yD9w_wO7P_ueH';
+// ===========================================
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=s=>document.querySelector(s);
+const COLORS={pink:['#ffb3d1','#ff5f9e'],biru:['#a5dcff','#4a7bff'],ungu:['#d6bcff','#7a4dff'],hijau:['#a8f3d0','#2fbf8a'],oranye:['#ffd9a0','#ff8a3d']};
+let channel=null;
+
+function wrap(ctx,text,max){
+  const lines=[];
+  text.split('\n').forEach(par=>{
+    let line='';
+    par.split(' ').forEach(w=>{
+      const t=line?line+' '+w:w;
+      if(ctx.measureText(t).width>max&&line){lines.push(line);line=w}else line=t;
+    });
+    lines.push(line);
+  });
+  return lines;
+}
+function draw(cv,c){
+  const x=cv.getContext('2d'),W=1080,[a,b]=COLORS[c.color]||COLORS.pink;
+  const g=x.createLinearGradient(0,0,W,W);g.addColorStop(0,a);g.addColorStop(1,b);
+  x.fillStyle=g;x.fillRect(0,0,W,W);
+  x.fillStyle='rgba(255,255,255,.93)';
+  x.beginPath();x.roundRect(80,80,920,920,48);x.fill();
+  x.fillStyle='#2a1a24';x.textBaseline='top';
+  x.font='bold 44px system-ui,sans-serif';
+  x.fillText('Untuk: '+(c.to_name||'…'),140,140);
+  let size=40;
+  while(size>24){x.font=size+'px system-ui,sans-serif';if(wrap(x,c.message||'',800).length*size*1.4<600)break;size-=2}
+  wrap(x,c.message||'',800).forEach((l,i)=>x.fillText(l,140,240+i*size*1.4));
+  x.fillStyle='#6b4a5c';x.font='36px system-ui,sans-serif';
+  x.fillText('— '+(c.from_name||'Anonim'),140,880);
+  x.font='28px system-ui,sans-serif';
+  x.fillText(new Date(c.created_at).toLocaleString('id-ID'),140,930);
+}
+
+async function load(){
+  const {data,error}=await sb.from('confess').select('*').order('created_at',{ascending:false});
+  if(error){$('#cnt').textContent='Gagal memuat data.';return}
+  $('#cnt').textContent=data.length+' confess masuk';
+  const list=$('#list');list.textContent='';
+  data.forEach(c=>{
+    const box=document.createElement('div');box.className='box';
+    const cv=document.createElement('canvas');cv.width=1080;cv.height=1080;draw(cv,c);
+    const row=document.createElement('div');row.className='row';
+    const dl=document.createElement('button');dl.className='sm pri';dl.textContent='⬇ Download PNG';
+    dl.onclick=()=>cv.toBlob(b=>{
+      const a=document.createElement('a');a.href=URL.createObjectURL(b);
+      a.download='confess-'+c.id.slice(0,8)+'.png';document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    },'image/png');
+    const del=document.createElement('button');del.className='sm';del.textContent='Hapus';
+    del.onclick=async()=>{
+      if(!del.dataset.s){del.dataset.s=1;del.textContent='Yakin hapus?';return}
+      const {error}=await sb.from('confess').delete().eq('id',c.id);
+      if(!error)load();
+    };
+    row.append(dl,del);box.append(cv,row);list.appendChild(box);
+  });
+}
+
+function showDash(on){
+  $('#login').classList.toggle('hide',on);
+  $('#dash').classList.toggle('hide',!on);
+  $('#out').classList.toggle('hide',!on);
+  if(on){
+    load();
+    if(!channel)channel=sb.channel('confess-live').on('postgres_changes',{event:'*',schema:'public',table:'confess'},load).subscribe();
+  }else if(channel){sb.removeChannel(channel);channel=null}
+}
+
+$('#in').onclick=async()=>{
+  $('#lerr').textContent='';$('#in').disabled=true;
+  const {error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
+  $('#in').disabled=false;
+  if(error){$('#lerr').textContent='Email atau password salah.';return}
+  $('#pw').value='';showDash(true);
+};
+$('#out').onclick=async()=>{await sb.auth.signOut();showDash(false)};
+$('#ref').onclick=load;
+sb.auth.getSession().then(({data})=>{if(data.session)showDash(true)});
+</script>
+</body>
+</html>
