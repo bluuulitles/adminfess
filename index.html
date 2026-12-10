@@ -152,6 +152,23 @@ details textarea{border-top:.5px solid var(--bd)}
 .thh{padding:8px 16px 0;font-size:13px;color:var(--mut);font-weight:600}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Patrick+Hand&display=swap">
+<style>
+.devchip{border:0;color:#fff;font:700 11px/1 ui-monospace,monospace;padding:4px 8px;border-radius:99px;cursor:pointer;margin-left:auto}
+.devbar{padding:10px 12px;margin:0 0 10px;border-radius:12px;background:rgba(127,127,127,.15);font-size:12px;text-align:center;cursor:pointer}
+</style>
+<style>
+.devchip.bn{outline:2px solid var(--err)}
+.bm{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)}
+.bm.on{display:flex}
+.bm>div{width:100%;max-width:420px;background:var(--card);border-radius:18px;padding:18px}
+.bm h3{margin:0 0 4px;font-size:18px}.bm .sub{color:var(--mut);font-size:13px;margin-bottom:12px}
+.bm label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+.bm textarea,.bm select{width:100%;box-sizing:border-box;border:0;border-radius:10px;background:var(--fill);color:var(--tx);padding:10px;font:inherit;font-size:15px}
+.bm textarea{min-height:84px;resize:vertical}
+.bm .row{display:flex;gap:8px;margin-top:14px}.bm .row button{flex:1;border:0;border-radius:12px;padding:11px;font-size:15px;font-weight:600;background:var(--fill);color:var(--tx)}
+.bm .row .go{background:var(--err);color:#fff}
+.banlink{display:block;width:100%;text-align:center;border:0;background:var(--fill);color:var(--tx);border-radius:10px;padding:8px;font-size:14px;margin-bottom:12px}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -175,6 +192,7 @@ details textarea{border-top:.5px solid var(--bd)}
       </div>
       <div class="adg"><button class="go" id="admGo" type="button">Mulai online</button></div>
     </div>
+    <button type="button" class="banlink" id="banList">Daftar ban &amp; blokir</button>
     <div class="seg"><button type="button" class="on" data-f="todo">Antrean</button><button type="button" data-f="fin">Selesai</button></div>
     <div id="list"></div>
     <div style="text-align:center"><div class="msg" id="cnt">Memuat…</div><button class="link" id="ref" type="button">Muat ulang</button></div>
@@ -227,6 +245,12 @@ details textarea{border-top:.5px solid var(--bd)}
   <button data-tab="sta" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg>Statistik</button>
 </nav>
 <div class="lb" id="lb" role="dialog" aria-modal="true"><div class="car" id="lbcar"></div><div class="cap" id="lbname"></div><div class="acts"><button class="btn" id="lbx" type="button">Tutup</button><button class="btn pri" id="lbdl" type="button">Unduh</button></div></div>
+<div class="bm" id="bm" role="dialog" aria-modal="true"><div>
+<h3 id="bmT">Ban perangkat</h3><div class="sub" id="bmS"></div>
+<div id="bmDw"><label for="bmD">Durasi</label><select id="bmD"><option value="60">1 jam</option><option value="360">6 jam</option><option value="1440" selected>1 hari</option><option value="4320">3 hari</option><option value="10080">7 hari</option><option value="43200">30 hari</option></select></div>
+<label for="bmR">Alasan (tampil di layar pengguna)</label><textarea id="bmR" maxlength="300" placeholder="Contoh: Spam / konten melanggar aturan"></textarea>
+<div class="row"><button type="button" id="bmX">Batal</button><button type="button" class="go" id="bmOk">Terapkan</button></div>
+</div></div>
 <div class="as" id="as" role="dialog" aria-modal="true" aria-label="Opsi confess"><div><div class="grp" id="asl" style="margin:0"></div><button type="button" id="asx">Batal</button></div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -1725,6 +1749,47 @@ function syncCar(w){
   [...d.children].forEach((e,k)=>e.classList.toggle('on',k===i));
 }
 
+let devFilter='',BANS={},BANROWS=[];
+function banActive(b){return !b.revoked_at&&(!b.until||new Date(b.until)>new Date())}
+async function loadBans(){
+  const {data,error}=await sb.from('device_bans').select('*').is('revoked_at',null).order('created_at',{ascending:false});
+  BANROWS=error?[]:data.filter(banActive);BANS={};BANROWS.forEach(b=>{if(!BANS[b.device_code])BANS[b.device_code]=b});
+  const bl=$('#banList');if(bl)bl.textContent='Daftar ban & blokir ('+BANROWS.length+')';
+  return !error;
+}
+const fmtD=t=>new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const banInfo=b=>(b.kind==='block'||!b.until?'Blokir permanen':'Ban sampai '+fmtD(b.until))+' · '+b.reason;
+async function revokeBan(b){
+  const {error}=await sb.from('device_bans').update({revoked_at:new Date().toISOString()}).eq('id',b.id);
+  toast(error?'Gagal mencabut: '+(error.code||'')+' '+(error.message||''):'Dicabut: #'+b.device_code);load();
+}
+function devMenu(code){
+  const b=BANS[code],cnt=CONF.filter(x=>x.device_code===code).length;
+  const items=[[devFilter===code?'Reset filter':'Lihat semua confess perangkat ini ('+cnt+')',()=>{devFilter=devFilter===code?'':code;load()}]];
+  if(b)items.push(['Cabut '+(b.kind==='block'?'blokir':'ban')+' (#'+code+')',()=>revokeBan(b)]);
+  else{items.push(['Ban perangkat (pakai durasi)',()=>banForm(code,'ban')]);items.push(['Blokir permanen',()=>banForm(code,'block')])}
+  openAs(items);
+}
+function banForm(code,kind){
+  $('#bmT').textContent=kind==='block'?'Blokir perangkat (permanen)':'Ban perangkat';
+  $('#bmS').textContent='Perangkat #'+code+(b=>b?' sudah punya ban aktif, akan digantikan.':'')(BANS[code]);
+  $('#bmDw').style.display=kind==='block'?'none':'';$('#bmR').value='';
+  $('#bm').classList.add('on');$('#bmR').focus();
+  $('#bmX').onclick=()=>$('#bm').classList.remove('on');
+  $('#bmOk').onclick=async()=>{
+    const reason=$('#bmR').value.trim();if(!reason){toast('Isi alasannya dulu.');return}
+    const until=kind==='block'?null:new Date(Date.now()+(+$('#bmD').value)*60000).toISOString();
+    if(BANS[code])await sb.from('device_bans').update({revoked_at:new Date().toISOString()}).eq('id',BANS[code].id);
+    const {error}=await sb.from('device_bans').insert({device_code:code,kind,reason,until});
+    $('#bm').classList.remove('on');
+    toast(error?'Gagal menyimpan: '+(error.code||'')+' '+(error.message||'')+(error.details?' | '+error.details:''):(kind==='block'?'Diblokir':'Di-ban')+': #'+code);load();
+  };
+}
+document.addEventListener('click',e=>{if(e.target.id==='banList'){
+  if(!BANROWS.length){toast('Tidak ada ban/blokir aktif.');return}
+  openAs(BANROWS.map(b=>['Cabut #'+b.device_code+' — '+banInfo(b),()=>revokeBan(b)]));
+}});
+function devColor(code){let h=0;for(const ch of code)h=(h*31+ch.charCodeAt(0))%360;return 'hsl('+h+',55%,42%)'}
 async function load(){
   await READY;
   const {data,error}=await sb.from('confess').select('*').order('created_at',{ascending:false});
@@ -1732,6 +1797,7 @@ async function load(){
   $('#cnt').textContent=data.length+' confess masuk';
   await Promise.all(data.map(c=>loadImgs(imgList(c))));
   CONF=data;if(curTab==='kol'&&kolBuilt)updUsage();
+  await loadBans();
   const list=$('#list');list.textContent='';
   const ld=localDone(),isDone=c=>c.done===true||ld.has(String(c.id));
   const build=(c,fin)=>{
@@ -1785,13 +1851,27 @@ async function load(){
     const tm=document.createElement('span');
     if(c.created_at)tm.textContent=new Date(c.created_at).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     head.append(topicChip(c),tm);
+    if(c.device_code){
+      const dc=document.createElement('button');dc.type='button';dc.className='devchip';
+      dc.textContent='#'+c.device_code;dc.style.background=devColor(c.device_code);
+      const cnt=data.filter(x=>x.device_code===c.device_code).length;
+      dc.title='Perangkat '+c.device_code+' · '+cnt+' confess. Ketuk untuk filter';
+      if(cnt>1)dc.textContent+=' ×'+cnt;
+      const bn=BANS[c.device_code];
+      if(bn){dc.classList.add('bn');dc.textContent='🚫 '+dc.textContent}
+      dc.onclick=()=>devMenu(c.device_code);
+      head.append(dc);
+    }
     box.append(head,car,acts);list.appendChild(box);
   };
   const todo=data.filter(c=>!isDone(c)),fin=data.filter(isDone);
   document.querySelector('[data-f=todo]').textContent='Antrean ('+todo.length+')';
   document.querySelector('[data-f=fin]').textContent='Selesai ('+fin.length+')';
   $('#cnt').textContent=data.length+' confess masuk';
-  const isFin=curF==='fin',show=isFin?fin:todo;
+  const isFin=curF==='fin';let show=isFin?fin:todo;
+  if(devFilter){show=data.filter(c=>c.device_code===devFilter);
+    const bar=document.createElement('div');bar.className='devbar';bar.textContent='Filter perangkat #'+devFilter+' ('+show.length+' confess, semua status) · ketuk untuk reset';
+    bar.onclick=()=>{devFilter='';load()};list.appendChild(bar)}
   show.forEach(c=>build(c,isFin));
   if(!show.length){const e=document.createElement('div');e.className='empty';e.textContent=isFin?'Belum ada confess yang selesai.':'Antrean kosong. Semua sudah diposting.';list.appendChild(e)}
 }
