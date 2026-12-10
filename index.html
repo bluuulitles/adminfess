@@ -1388,55 +1388,8 @@ Object.assign(DES,{
   maps:{name:'Ulasan Google Maps',cw:984,ch:500,pad:0,row:0,tph:0,tpv:0,stat:36,smax:46,smin:34,sm:38,font:FONT_I,draw:drawMaps}
 });
 
-// ====== DESAIN: CHATGPT, SPOTIFY WRAPPED ======
+// ====== DESAIN: SPOTIFY WRAPPED ======
 function wrapTxt(x,t,mw){const out=[];let ln='';t.split(' ').forEach(w=>{const tt=ln?ln+' '+w:w;if(x.measureText(tt).width>mw&&ln){out.push(ln);ln=w}else ln=tt});if(ln)out.push(ln);return out}
-function drawGPT(cv,c,pi,L){
-  const x=cv.getContext('2d'),F=L.d.font,TX='#ececec',GY='#b4b4b4',BB='#2f2f2f',Y0=200,RM=1032;
-  x.clearRect(0,0,W,H);x.fillStyle='#212121';x.fillRect(0,0,W,H);
-  x.textBaseline='middle';x.textAlign='left';
-  x.strokeStyle=TX;x.lineWidth=4;x.lineCap='round';x.lineJoin='round';
-  x.beginPath();x.moveTo(48,74);x.lineTo(84,74);x.moveTo(48,98);x.lineTo(70,98);x.stroke();
-  x.fillStyle=TX;x.font='600 36px '+F;x.textAlign='center';x.fillText('ChatGPT',W/2-14,86);
-  const hw=x.measureText('ChatGPT').width/2+W/2-14;x.strokeStyle=GY;x.lineWidth=3;x.beginPath();x.moveTo(hw+14,81);x.lineTo(hw+22,90);x.lineTo(hw+30,81);x.stroke();
-  x.strokeStyle=TX;x.lineWidth=4;rr(x,986,66,38,38,9);x.stroke();x.beginPath();x.moveTo(1000,98);x.lineTo(1020,74);x.stroke();
-  let bh=0;
-  if(pi<L.nImg){
-    const im=IMGC[L.imgs[pi]],mw=720,mh=L.d.ch-60;let iw=mw,ih=mw*.75;
-    if(im&&im.naturalWidth){const k=Math.min(mw/im.naturalWidth,mh/im.naturalHeight);iw=im.naturalWidth*k;ih=im.naturalHeight*k}
-    x.save();rr(x,RM-iw,Y0,iw,ih,28);x.clip();
-    if(im&&im.naturalWidth)x.drawImage(im,RM-iw,Y0,iw,ih);else{x.fillStyle=BB;x.fillRect(RM-iw,Y0,iw,ih)}
-    x.restore();bh=ih;
-  }else{
-    const lines=L.pages[pi-L.nImg]||[],lh=L.size*1.42,mq=pi===L.nImg?meta3(L):[];
-    x.font='400 '+L.size+'px '+F;let tw=0;lines.forEach(l=>tw=Math.max(tw,x.measureText(l).width));
-    x.font='400 28px '+F;mq.forEach(m=>tw=Math.max(tw,x.measureText(m[0]+': '+m[1]).width));
-    tw=Math.max(tw,60);const bw=tw+64,BX=RM-bw;bh=26+mq.length*44+lines.length*lh+26;
-    rr(x,BX,Y0,bw,bh,Math.min(36,bh/2));x.fillStyle=BB;x.fill();
-    x.textAlign='left';x.fillStyle=GY;x.font='400 28px '+F;
-    mq.forEach((m,i)=>x.fillText(fit(x,m[0]+': '+m[1],tw),BX+32,Y0+26+i*44+22));
-    x.fillStyle=TX;x.font='400 '+L.size+'px '+F;
-    lines.forEach((l,i)=>x.fillText(l,BX+32,Y0+26+mq.length*44+lh*(i+.5)));
-  }
-  if(pi===L.N-1){
-    let ry=Y0+bh+50;x.textAlign='left';x.fillStyle=TX;x.font='400 36px '+F;
-    wrapTxt(x,'Sudah kuteruskan. Pesanmu akan diposting secara anonim lewat uty.fess, semoga dia membacanya.',984).forEach((l,i)=>x.fillText(l,48,ry+i*54+20));
-    const n=wrapTxt(x,'Sudah kuteruskan. Pesanmu akan diposting secara anonim lewat uty.fess, semoga dia membacanya.',984).length,iy=ry+n*54+40;
-    x.strokeStyle=GY;x.lineWidth=3.5;x.lineCap='round';x.lineJoin='round';
-    rr(x,52,iy-8,24,28,6);x.stroke();rr(x,60,iy-16,24,28,6);x.stroke();
-    thumbSm(x,170,iy+4,GY);
-    x.save();x.strokeStyle=GY;x.lineWidth=5;x.scale(.6,.6);ytThumb(x,270/.6,(iy+4)/.6,true);x.restore();
-    x.beginPath();x.moveTo(370,iy+14);x.lineTo(370,iy+24);x.lineTo(396,iy+24);x.lineTo(396,iy+14);x.moveTo(383,iy+18);x.lineTo(383,iy-6);x.moveTo(375,iy+2);x.lineTo(383,iy-6);x.lineTo(391,iy+2);x.stroke();
-    x.beginPath();x.arc(490,iy+8,13,.4,5.4);x.moveTo(500,iy-8);x.lineTo(504,iy+2);x.lineTo(494,iy+2);x.stroke();
-  }
-  page3(x,L,pi,W/2,1186,GY,F);
-  rr(x,48,1226,984,84,42);x.fillStyle=BB;x.fill();
-  x.strokeStyle=TX;x.lineWidth=4;x.beginPath();x.moveTo(84,1268);x.lineTo(112,1268);x.moveTo(98,1254);x.lineTo(98,1282);x.stroke();
-  x.textAlign='left';x.fillStyle='#9b9b9b';x.font='400 32px '+F;x.fillText('Tanya apa saja',144,1268);
-  x.strokeStyle=GY;x.lineWidth=3.5;rr(x,904,1250,16,30,8);x.stroke();x.beginPath();x.arc(912,1268,18,.1,Math.PI-.1);x.moveTo(912,1286);x.lineTo(912,1294);x.stroke();
-  x.beginPath();x.arc(984,1268,32,0,6.283);x.fillStyle='#fff';x.fill();
-  x.fillStyle='#000';[[970,14],[982,28],[994,18]].forEach(a=>{rr(x,a[0]-3,1268-a[1]/2,6,a[1],3);x.fill()});
-  x.textAlign='center';x.fillStyle='#8e8e8e';x.font='400 22px '+F;x.fillText(CARD_HANDLE+'  ·  '+CARD_FOOTER,W/2,1334);x.lineCap='butt';
-}
 function drawWrapped(cv,c,pi,L){
   const x=cv.getContext('2d'),F=L.d.font,R=rng(tsSeed(L)+71),Y0=230;
   const P=[['#1ed760','#7b3fe4','#111'],['#ff4fa3','#ffe14d','#111'],['#a259ff','#1ed760','#111'],['#ff6b2c','#ffe14d','#111'],['#4d7cff','#ff4fa3','#fff'],['#ffe14d','#a259ff','#111']];
@@ -1471,7 +1424,6 @@ function drawWrapped(cv,c,pi,L){
   x.fillStyle=SOFT;x.font='500 26px '+F;x.fillText(fmtWaktu(L.ts).split(' · ')[0]+'  ·  '+CARD_FOOTER,W/2-120,1310);
 }
 Object.assign(DES,{
-  gpt:{name:'ChatGPT',cw:720,ch:700,pad:0,row:44,tph:0,tpv:26,stat:36,smax:46,smin:34,sm:36,font:FONT_I,draw:drawGPT},
   wrapped:{name:'Spotify Wrapped',cw:900,ch:950,pad:0,row:100,tph:0,tpv:0,stat:36,smax:72,smin:46,sm:52,fw:800,font:FONT_I,draw:drawWrapped}
 });
 
