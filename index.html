@@ -150,6 +150,26 @@ details textarea{border-top:.5px solid var(--bd)}
 .thf label{flex:1;font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
 .thf input[type=color]{width:100%;height:34px;border:0;border-radius:8px;padding:0;background:none}
 .thh{padding:8px 16px 0;font-size:13px;color:var(--mut);font-weight:600}
+
+/* ===== BACKSOUND ===== */
+.bsrow{display:flex;gap:12px;align-items:flex-start}
+.bsrow .bsx{flex:1;min-width:0}
+.bsx .lk{display:block;width:100%;max-width:100%;overflow:hidden}
+.bsx .lk input{display:block;width:100%;min-width:0;box-sizing:border-box}
+.bspl{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 6px 14px rgba(10,132,255,.35)}
+.bspl svg{width:18px;height:18px;fill:currentColor}
+.bspl .i2{display:none}.bspl.on .i1{display:none}.bspl.on .i2{display:block}
+.bsmeta{margin-top:8px;font-size:12px;color:var(--mut)}
+.bscvr{display:flex;align-items:center;gap:10px;margin-top:10px}
+.bscv{flex:none;width:56px;height:56px;border:0;border-radius:12px;background:var(--fill) center/cover no-repeat;color:var(--mut);font:600 11px/1.2 inherit;font-family:inherit;display:grid;place-items:center;cursor:pointer;padding:0;overflow:hidden;text-align:center}
+.bscvr .t{flex:1;min-width:0;font-size:12px;color:var(--mut);line-height:1.35}
+.bsx .lbl{display:block;font-size:11px;font-weight:600;color:var(--mut);margin:8px 0 3px 2px}
+.bsx .lbl:first-child{margin-top:0}
+
+.bspost.off .bsrow{opacity:.45}
+.bsr2{display:flex;align-items:center;gap:12px;width:100%}
+.bsr2 input[type=range]{flex:1;accent-color:var(--ac)}
+.bsr2 em{font-style:normal;min-width:38px;text-align:right;color:var(--mut);font-size:14px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Patrick+Hand&display=swap">
 <style>
@@ -278,6 +298,12 @@ h1{font-size:22px}
       <div class="cell"><button class="btn pri" id="cdSave" type="button" style="margin-left:auto">Simpan countdown</button></div></div>
     <div class="grp"><div class="cell"><span style="width:auto;flex:1">Teks sapaan beranda</span></div><div class="adc" id="hgCh"><button type="button" data-m="default" class="on">Default</button><button type="button" data-m="custom">Ketik sendiri</button></div><div class="cell hide" id="hgRow"><input id="hgIn" maxlength="80" placeholder="Tulis teks sapaan (maks. 80 huruf)"><button class="btn pri" id="hgSave" type="button">Simpan</button></div></div>
     <div class="grp"><div class="cell"><span style="width:auto;flex:1">Desain poster yang dipakai</span></div><div class="adc" id="pdCh"><button type="button" data-m="all" class="on">Semua desain</button><button type="button" data-m="custom">Pilih sendiri</button></div><div id="pdList" class="hide"></div><div class="cell hide" id="pdAct"><span id="pdCnt" style="width:auto;flex:1"></span><button class="btn" id="pdAll" type="button" style="color:var(--ac)">Pilih semua</button><button class="btn pri" id="pdSave" type="button">Simpan</button></div></div>
+    <div class="grp"><div class="cell"><span style="width:auto;flex:1">Gerbang masuk (layar "Masuk" sebelum intro)</span><label class="sw" style="flex:none"><input type="checkbox" id="gtOn" aria-label="Gerbang masuk"><i></i></label></div></div>
+    <div class="grp"><div class="cell"><span style="width:auto;flex:1">Backsound beranda</span><label class="sw" style="flex:none"><input type="checkbox" id="bsOn" aria-label="Aktifkan backsound"><i></i></label></div><div class="cell"><span style="width:auto;flex:1">Putar langsung saat pengunjung masuk web</span><label class="sw" style="flex:none"><input type="checkbox" id="bsAuto" aria-label="Putar otomatis"><i></i></label></div><div class="cell"><span style="width:auto;flex:1">Acak urutan lagu</span><label class="sw" style="flex:none"><input type="checkbox" id="bsShuf" aria-label="Acak urutan"><i></i></label></div><div class="cell"><span>Volume</span><div class="bsr2"><input type="range" id="bsVol" min="10" max="100" step="5" aria-label="Volume"><em id="bsVolV"></em></div></div></div>
+    <button class="go addb" id="bsAdd" type="button">Tambah lagu</button>
+    <input type="file" id="bsFile" accept="audio/*,.mp3,.m4a,.aac,.ogg,.wav,.opus" multiple hidden>
+    <div class="msg" id="bsMsg" style="margin:0 0 12px"></div>
+    <div id="bsList"></div>
     <div class="grp"><div class="cell"><span style="width:auto;flex:1">Efek tahun baru</span><label class="sw" style="flex:none"><input type="checkbox" id="nyT" aria-label="Efek tahun baru"><i></i></label></div></div>
     <div class="grp"><label class="cell"><span>Teks</span><input id="hIn" maxlength="30" placeholder="Teks header"></label></div>
     <button class="go addb" id="hAdd" type="button">Tambah teks</button>
@@ -2272,7 +2298,7 @@ function setTab(t){
   $('#dash').classList.toggle('hide',t!=='home');$('#kol').classList.toggle('hide',t!=='kol');$('#ban').classList.toggle('hide',t!=='ban');$('#sta').classList.toggle('hide',t!=='sta');
   if(t==='home')loadAdm();
   if(t==='kol')renderKol();
-  if(t==='ban'){loadHa();loadTh();loadNy();loadPd();loadHdr();loadBan()}
+  if(t==='ban'){loadHa();loadTh();loadNy();loadGate();loadPd();loadBs();loadHdr();loadBan()}
   if(t==='sta')loadStats();
   scrollTo(0,0);
 }
@@ -2550,6 +2576,12 @@ $('#hgSave').onclick=async()=>{
 };
 
 // ====== EFEK TAHUN BARU ======
+async function loadGate(){
+  const {data,error}=await sb.from('app_settings').select('value').eq('key','home_gate').limit(1);
+  if(error){toast('Gagal memuat pengaturan gerbang: '+error.message);return}
+  $('#gtOn').checked=!(data&&data[0]&&data[0].value&&data[0].value.on===false);
+}
+$('#gtOn').onchange=async e=>{const cb=e.target;if(!await saveSetting('home_gate',{on:cb.checked}))cb.checked=!cb.checked;else toast(cb.checked?'Gerbang masuk aktif':'Gerbang masuk dimatikan')};
 async function loadNy(){
   const {data,error}=await sb.from('app_settings').select('value').eq('key','bg_effect').limit(1);
   if(error){toast('Gagal memuat pengaturan efek: '+error.message);return}
@@ -2604,6 +2636,160 @@ $('#pdSave').onclick=async()=>{
   if(!PDS.size){toast('Pilih minimal satu desain');return}
   if(await saveSetting('poster_designs',{mode:'custom',keys:[...PDS]}))toast(PDS.size+' desain poster dipakai');
 };
+
+
+// ====== BACKSOUND (app_settings.backsound; file di storage bucket 'music') ======
+const BS_MAX=10,BS_MB=20;let BS={on:true,autoplay:false,shuffle:false,volume:70,tracks:[]},bsAu=null,bsPlId=null;
+const bsFmt=s=>{s=isFinite(s)?Math.max(0,s|0):0;return(s/60|0)+':'+String(s%60).padStart(2,'0')};
+function bsStop(){if(bsAu){bsAu.pause();bsAu=null}bsPlId=null}
+async function loadBs(){
+  const {data,error}=await sb.from('app_settings').select('value').eq('key','backsound').limit(1);
+  if(error){toast('Gagal memuat backsound: '+error.message);return}
+  const v=data&&data[0]&&data[0].value;
+  BS={on:!v||v.on!==false,autoplay:!!(v&&v.autoplay),shuffle:!!(v&&v.shuffle),volume:Math.min(100,Math.max(10,+(v&&v.volume)||70)),tracks:Array.isArray(v&&v.tracks)?v.tracks.filter(t=>t&&t.url):[]};
+  renderBs();
+}
+async function saveBs(msg){const ok=await saveSetting('backsound',BS);if(ok&&msg)toast(msg);return ok}
+function renderBs(){
+  bsStop();
+  $('#bsOn').checked=BS.on;$('#bsAuto').checked=BS.autoplay;$('#bsShuf').checked=BS.shuffle;
+  $('#bsVol').value=BS.volume;$('#bsVolV').textContent=BS.volume+'%';
+  $('#bsAdd').disabled=BS.tracks.length>=BS_MAX;
+  $('#bsMsg').textContent=BS.tracks.length?BS.tracks.filter(t=>t.active!==false).length+' dari '+BS.tracks.length+' lagu aktif. Pengunjung bisa memutarnya lewat kotak lagu di beranda.':'';
+  const l=$('#bsList');l.textContent='';
+  if(!BS.tracks.length){const e=document.createElement('div');e.className='empty';e.style.padding='28px 24px';e.textContent='Belum ada lagu';l.appendChild(e);return}
+  BS.tracks.forEach((t,i)=>{
+    const p=document.createElement('div');p.className='post bspost'+(t.active===false?' off':'');
+    const row=document.createElement('div');row.className='bsrow';
+    const pb=document.createElement('button');pb.type='button';pb.className='bspl';pb.setAttribute('aria-label','Dengar contoh');
+    pb.innerHTML='<svg class="i1" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.5-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"/></svg><svg class="i2" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.8" height="14" rx="1.2"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.2"/></svg>';
+    pb.onclick=()=>{
+      const was=bsPlId===t.id;bsStop();document.querySelectorAll('.bspl.on').forEach(b=>b.classList.remove('on'));
+      if(was)return;
+      bsAu=new Audio(t.url);bsPlId=t.id;pb.classList.add('on');
+      bsAu.onended=()=>{pb.classList.remove('on');bsPlId=null;bsAu=null};
+      bsAu.onerror=()=>{pb.classList.remove('on');bsPlId=null;bsAu=null;toast('Lagu tidak bisa diputar')};
+      bsAu.play().catch(()=>{pb.classList.remove('on')});
+    };
+    const bx=document.createElement('div');bx.className='bsx';
+    const mkIn=(ph,val,max,key,lb)=>{
+      const w=document.createElement('label');w.className='lk';w.style.marginTop=key==='title'?'0':'8px';
+      const n=document.createElement('input');n.type='text';n.maxLength=max;n.placeholder=ph;n.value=val||'';n.setAttribute('aria-label',lb);
+      n.onchange=async()=>{const old=t[key];t[key]=n.value.trim();if(!await saveBs()){t[key]=old;n.value=old||''}else toast('Tersimpan')};
+      w.appendChild(n);return w;
+    };
+    const lb=txt=>{const s=document.createElement('span');s.className='lbl';s.textContent=txt;return s};
+    const ti=mkIn('Nama lagu',t.title,60,'title','Nama lagu / nama file');ti.style.marginTop='0';
+    const ar=mkIn('Artis (opsional)',t.artist,40,'artist','Artis');ar.style.marginTop='0';
+    bx.append(lb('Nama file (tampil di pengunjung)'),ti,lb('Artis'),ar);
+    // cover lagu
+    const cvr=document.createElement('div');cvr.className='bscvr';
+    const cvb=document.createElement('button');cvb.type='button';cvb.className='bscv';cvb.setAttribute('aria-label','Upload cover lagu');
+    if(t.cover){cvb.style.backgroundImage='url("'+String(t.cover).replace(/["\\\n\r]/g,'')+'")';}else cvb.textContent='+ Cover';
+    const cvf=document.createElement('input');cvf.type='file';cvf.accept='image/*';cvf.hidden=true;
+    cvb.onclick=()=>cvf.click();
+    cvf.onchange=async()=>{const f=cvf.files&&cvf.files[0];cvf.value='';if(!f)return;
+      if(!/^image\//.test(f.type)){toast('File cover harus gambar');return}
+      cvb.disabled=true;cvb.textContent='…';cvb.style.backgroundImage='';
+      try{
+        const blob=await bsCoverBlob(f);
+        const up=await bsUploadImg(blob,'cv-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.jpg');
+        const old={cover:t.cover,coverPath:t.coverPath,coverBucket:t.coverBucket};
+        t.cover=up.url;t.coverPath=up.path;t.coverBucket=up.bucket;
+        if(!await saveBs()){Object.assign(t,old);await sb.storage.from(up.bucket).remove([up.path]);renderBs();return}
+        if(old.coverPath)await sb.storage.from(old.coverBucket||'music').remove([old.coverPath]);
+        renderBs();toast('Cover tersimpan');
+      }catch(err){toast('Gagal upload cover: '+(err&&err.message||err));renderBs()}
+    };
+    const cvt=document.createElement('div');cvt.className='t';cvt.textContent=t.cover?'Cover tampil di pemutar pengunjung.':'Belum ada cover. Ketuk kotak untuk upload gambar.';
+    cvr.append(cvb,cvt);
+    if(t.cover){const rm=document.createElement('button');rm.type='button';rm.className='btn dl';rm.textContent='Hapus cover';
+      rm.onclick=async()=>{const old={cover:t.cover,coverPath:t.coverPath,coverBucket:t.coverBucket};
+        delete t.cover;delete t.coverPath;delete t.coverBucket;
+        if(!await saveBs()){Object.assign(t,old);return}
+        if(old.coverPath)await sb.storage.from(old.coverBucket||'music').remove([old.coverPath]);
+        renderBs();toast('Cover dihapus')};
+      cvr.appendChild(rm)}
+    bx.append(cvr,cvf);
+    const meta=document.createElement('div');meta.className='bsmeta';meta.textContent=(t.file?t.file+'  ·  ':'')+bsFmt(t.dur)+(t.size?'  ·  '+(t.size/1048576).toFixed(1)+' MB':'');bx.appendChild(meta);
+    row.append(pb,bx);
+    const ac=document.createElement('div');ac.className='acts';
+    const sw=document.createElement('label');sw.className='sw';
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=t.active!==false;cb.setAttribute('aria-label','Pakai lagu ini');
+    cb.onchange=async()=>{t.active=cb.checked;if(!await saveBs()){t.active=!cb.checked;cb.checked=!cb.checked;return}renderBs()};
+    sw.append(cb,document.createElement('i'));
+    const mkb=(txt,cls,fn,lb)=>{const x=document.createElement('button');x.type='button';x.className='btn '+cls;x.textContent=txt;if(lb)x.setAttribute('aria-label',lb);x.onclick=fn;return x};
+    const mv=async d=>{const j=i+d;if(j<0||j>=BS.tracks.length)return;const old=BS.tracks.slice();[BS.tracks[i],BS.tracks[j]]=[BS.tracks[j],BS.tracks[i]];if(!await saveBs())BS.tracks=old;renderBs()};
+    const up=mkb('↑','mv',()=>mv(-1),'Naikkan'),dn=mkb('↓','mv',()=>mv(1),'Turunkan');up.disabled=i===0;dn.disabled=i===BS.tracks.length-1;
+    const del=mkb('Hapus','dl',()=>openAs([['Hapus',async x=>{
+      if(!x.dataset.s){x.dataset.s=1;x.textContent='Ketuk lagi untuk menghapus';return false}
+      const old=BS.tracks.slice();BS.tracks=BS.tracks.filter(q=>q!==t);
+      if(!await saveBs()){BS.tracks=old;return}
+      if(t.path)await sb.storage.from(t.bucket||'music').remove([t.path]);
+      if(t.coverPath)await sb.storage.from(t.coverBucket||'music').remove([t.coverPath]);
+      renderBs();toast('Lagu dihapus');
+    },'del']]));
+    ac.append(sw,up,dn,del);p.append(row,ac);l.appendChild(p);
+  });
+}
+async function bsUpload(file,name){
+  let last=null;
+  for(const [bk,pre] of [['music',''],['banners','music/']]){
+    const path=pre+name;
+    const r=await sb.storage.from(bk).upload(path,file,{contentType:file.type||'audio/mpeg',cacheControl:'31536000'});
+    if(!r.error)return {bucket:bk,path,url:sb.storage.from(bk).getPublicUrl(path).data.publicUrl};
+    last=r.error;
+  }
+  throw last;
+}
+async function bsUploadImg(blob,name){
+  let last=null;
+  for(const [bk,pre] of [['music',''],['banners','music/']]){
+    const path=pre+name;
+    const r=await sb.storage.from(bk).upload(path,blob,{contentType:'image/jpeg',cacheControl:'31536000'});
+    if(!r.error)return {bucket:bk,path,url:sb.storage.from(bk).getPublicUrl(path).data.publicUrl};
+    last=r.error;
+  }
+  throw last;
+}
+// cover dipotong persegi & dikecilkan ke 512px agar ringan
+function bsCoverBlob(file){
+  return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{URL.revokeObjectURL(u);const s=Math.min(im.naturalWidth,im.naturalHeight),o=Math.min(512,s),c=document.createElement('canvas');c.width=c.height=o;
+      const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,o,o);x.drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,0,0,o,o);
+      c.toBlob(b=>b?res(b):rej(new Error('Gagal memproses gambar')),'image/jpeg',.86)};
+    im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Gambar tidak bisa dibaca'))};im.src=u});
+}
+function bsDur(file){
+  return new Promise(res=>{const u=URL.createObjectURL(file),a=new Audio();let done=false;
+    const fin=v=>{if(done)return;done=true;URL.revokeObjectURL(u);res(v)};
+    a.preload='metadata';a.onloadedmetadata=()=>fin(isFinite(a.duration)?Math.round(a.duration):0);a.onerror=()=>fin(-1);setTimeout(()=>fin(0),6000);a.src=u});
+}
+$('#bsAdd').onclick=()=>$('#bsFile').click();
+$('#bsFile').onchange=async e=>{
+  const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+  const btn=$('#bsAdd');btn.disabled=true;let ok=0,msg='';
+  for(let k=0;k<fs.length;k++){
+    if(BS.tracks.length>=BS_MAX){msg='Maksimal '+BS_MAX+' lagu';break}
+    const f=fs[k];$('#bsMsg').textContent='Mengunggah '+(k+1)+'/'+fs.length+': '+f.name+'…';
+    if(!/^audio\//.test(f.type)&&!/\.(mp3|m4a|aac|ogg|oga|opus|wav|webm)$/i.test(f.name)){msg=f.name+' bukan file audio';continue}
+    if(f.size>BS_MB*1048576){msg=f.name+' lebih dari '+BS_MB+' MB';continue}
+    const dur=await bsDur(f);if(dur<0){msg=f.name+' tidak bisa dibaca browser';continue}
+    const ext=(f.name.split('.').pop()||'mp3').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'mp3';
+    try{
+      const up=await bsUpload(f,'bs-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.'+ext);
+      const title=f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
+      BS.tracks.push({id:'t'+Date.now().toString(36)+k,title,artist:'',url:up.url,path:up.path,bucket:up.bucket,dur,size:f.size,file:f.name.slice(0,80),active:true});ok++;
+    }catch(err){msg='Gagal mengunggah '+f.name+': '+(err&&err.message||err)+(/bucket/i.test(String(err&&err.message))?' (buat bucket "music" dulu, lihat backsound-storage.sql)':'')}
+  }
+  if(ok&&!await saveBs()){BS.tracks.splice(BS.tracks.length-ok,ok);msg='Gagal menyimpan daftar lagu';ok=0}
+  renderBs();if(msg)toast(msg);else if(ok)toast(ok+' lagu ditambahkan');
+};
+$('#bsOn').onchange=async e=>{BS.on=e.target.checked;if(!await saveBs(BS.on?'Backsound aktif':'Backsound dimatikan')){BS.on=!BS.on;e.target.checked=BS.on}};
+$('#bsAuto').onchange=async e=>{BS.autoplay=e.target.checked;if(!await saveBs(BS.autoplay?'Lagu langsung diputar saat masuk (jika diblokir browser, mulai di sentuhan pertama)':'Putar langsung dimatikan')){BS.autoplay=!BS.autoplay;e.target.checked=BS.autoplay}};
+$('#bsShuf').onchange=async e=>{BS.shuffle=e.target.checked;if(!await saveBs(BS.shuffle?'Urutan diacak':'Urutan sesuai daftar')){BS.shuffle=!BS.shuffle;e.target.checked=BS.shuffle}};
+$('#bsVol').oninput=e=>{$('#bsVolV').textContent=e.target.value+'%'};
+$('#bsVol').onchange=async e=>{const old=BS.volume;BS.volume=+e.target.value;if(!await saveBs('Volume '+BS.volume+'%')){BS.volume=old;e.target.value=old;$('#bsVolV').textContent=old+'%'}};
 
 // ====== TEKS HEADER ======
 const MAXH=10;let HDR=[];
