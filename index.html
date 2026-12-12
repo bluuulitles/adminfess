@@ -269,6 +269,15 @@ h1{font-size:22px}
       <div class="thf" id="thD"></div>
       <div class="thf"><button class="btn pri" id="thSave" type="button">Simpan tema</button></div>
     </div>
+    <div class="grp"><div class="cell"><span style="width:auto;flex:1">Animasi beranda</span></div><div class="adc" id="haCh"><button type="button" data-m="default" class="on">Default</button><button type="button" data-m="festive">Tahun Baru + Natal</button></div></div>
+    <div class="grp"><div class="cell"><span style="width:auto;flex:1">Countdown beranda</span><label class="sw" style="flex:none"><input type="checkbox" id="cdOn" aria-label="Aktifkan countdown"><i></i></label></div>
+      <label class="cell"><span>Teks</span><input id="cdTx" maxlength="80" placeholder="mis. lagi menuju ujian"></label>
+      <label class="cell"><span>Waktu</span><input id="cdDt" type="datetime-local"></label>
+      <div class="adc" id="cdPs"><button type="button" data-m="before" class="on">Teks di depan</button><button type="button" data-m="after">Teks di belakang</button></div>
+      <div class="msg" id="cdPv"></div>
+      <div class="cell"><button class="btn pri" id="cdSave" type="button" style="margin-left:auto">Simpan countdown</button></div></div>
+    <div class="grp"><div class="cell"><span style="width:auto;flex:1">Teks sapaan beranda</span></div><div class="adc" id="hgCh"><button type="button" data-m="default" class="on">Default</button><button type="button" data-m="custom">Ketik sendiri</button></div><div class="cell hide" id="hgRow"><input id="hgIn" maxlength="80" placeholder="Tulis teks sapaan (maks. 80 huruf)"><button class="btn pri" id="hgSave" type="button">Simpan</button></div></div>
+    <div class="grp"><div class="cell"><span style="width:auto;flex:1">Desain poster yang dipakai</span></div><div class="adc" id="pdCh"><button type="button" data-m="all" class="on">Semua desain</button><button type="button" data-m="custom">Pilih sendiri</button></div><div id="pdList" class="hide"></div><div class="cell hide" id="pdAct"><span id="pdCnt" style="width:auto;flex:1"></span><button class="btn" id="pdAll" type="button" style="color:var(--ac)">Pilih semua</button><button class="btn pri" id="pdSave" type="button">Simpan</button></div></div>
     <div class="grp"><div class="cell"><span style="width:auto;flex:1">Efek tahun baru</span><label class="sw" style="flex:none"><input type="checkbox" id="nyT" aria-label="Efek tahun baru"><i></i></label></div></div>
     <div class="grp"><label class="cell"><span>Teks</span><input id="hIn" maxlength="30" placeholder="Teks header"></label></div>
     <button class="go addb" id="hAdd" type="button">Tambah teks</button>
@@ -1856,6 +1865,171 @@ Object.assign(DES,{
   term:{name:'Terminal',cw:940,ch:1000,pad:0,row:60,tph:0,tpv:0,stat:36,smax:44,smin:32,sm:34,font:FONT_M,draw:drawTerm}
 });
 
+// ====== DESAIN: KARTU NATAL (kertas krem, ranting cemara, holly, pita, label kado) ======
+function nPine(x,cx,cy,len,ang,sc){
+  x.save();x.translate(cx,cy);x.rotate(ang);const Rn=rng(Math.floor(cx*7+cy*3+len));
+  x.strokeStyle='#4a3524';x.lineWidth=5*sc;x.lineCap='round';x.beginPath();x.moveTo(0,0);x.lineTo(len,0);x.stroke();
+  const cols=['#1f5a3a','#2a7048','#174a2e','#2f8050'];
+  for(let px=8;px<len;px+=8){const L2=((len-px)*.2+18)*sc;
+    [-1,1].forEach(s=>{const a=s*(.85+Rn()*.35);x.strokeStyle=cols[Math.floor(Rn()*cols.length)];x.lineWidth=3.4*sc;x.beginPath();x.moveTo(px,0);x.lineTo(px+Math.cos(a)*L2,Math.sin(a)*L2);x.stroke()})}
+  x.restore();
+}
+function nHolly(x,cx,cy,rot,sc){
+  x.save();x.translate(cx,cy);x.rotate(rot);x.scale(sc,sc);
+  const leaf=a=>{x.save();x.rotate(a);
+    const p=x.createLinearGradient(0,-20,0,20);p.addColorStop(0,'#3ca064');p.addColorStop(1,'#14573a');
+    x.beginPath();x.moveTo(0,0);x.bezierCurveTo(10,-18,22,-12,28,-20);x.bezierCurveTo(36,-12,48,-22,54,-10);x.bezierCurveTo(62,-8,68,-3,80,0);
+    x.bezierCurveTo(68,3,62,8,54,10);x.bezierCurveTo(48,22,36,12,28,20);x.bezierCurveTo(22,12,10,18,0,0);x.closePath();
+    x.fillStyle=p;x.fill();x.strokeStyle='rgba(6,50,28,.7)';x.lineWidth=2;x.stroke();
+    x.strokeStyle='rgba(190,240,200,.55)';x.lineWidth=2;x.beginPath();x.moveTo(4,0);x.lineTo(70,0);x.stroke();x.restore()};
+  [-.75,.2,1.15,2.5].forEach(leaf);
+  [[-6,-6],[10,3],[-4,12]].forEach(b=>{const g=x.createRadialGradient(b[0]-3,b[1]-3,1,b[0],b[1],11);g.addColorStop(0,'#ff7a7a');g.addColorStop(.5,'#d6202f');g.addColorStop(1,'#7d0a14');
+    x.fillStyle=g;x.beginPath();x.arc(b[0],b[1],10,0,6.283);x.fill();x.fillStyle='rgba(255,255,255,.75)';x.beginPath();x.arc(b[0]-3,b[1]-4,2.6,0,6.283);x.fill()});
+  x.restore();
+}
+function nBow(x,cx,cy,sc,rot){
+  x.save();x.translate(cx,cy);x.rotate(rot);x.scale(sc,sc);
+  const g=x.createLinearGradient(-90,-50,90,50);g.addColorStop(0,'#ff5a64');g.addColorStop(.5,'#c8152a');g.addColorStop(1,'#7c0b18');
+  x.fillStyle=g;x.strokeStyle='rgba(70,0,10,.6)';x.lineWidth=3;
+  [[-8,-40],[8,-40]].forEach(()=>0);
+  x.beginPath();x.moveTo(-6,10);x.lineTo(-52,100);x.lineTo(-30,92);x.lineTo(-18,110);x.lineTo(6,14);x.closePath();x.fill();x.stroke();
+  x.beginPath();x.moveTo(6,10);x.lineTo(54,96);x.lineTo(34,90);x.lineTo(24,108);x.lineTo(-6,14);x.closePath();x.fill();x.stroke();
+  [-1,1].forEach(s=>{x.beginPath();x.moveTo(0,0);x.bezierCurveTo(s*28,-58,s*98,-52,s*86,-2);x.bezierCurveTo(s*98,44,s*28,50,0,0);x.closePath();x.fill();x.stroke();
+    x.strokeStyle='rgba(255,200,200,.35)';x.lineWidth=3;x.beginPath();x.moveTo(s*22,-8);x.quadraticCurveTo(s*56,-30,s*72,-10);x.stroke();x.strokeStyle='rgba(70,0,10,.6)';x.lineWidth=3});
+  const k=x.createRadialGradient(-3,-3,1,0,0,16);k.addColorStop(0,'#ff7d86');k.addColorStop(1,'#a50f22');x.fillStyle=k;x.beginPath();x.arc(0,0,15,0,6.283);x.fill();x.stroke();
+  x.restore();
+}
+function drawNatal(cv,c,pi,L){
+  const x=cv.getContext('2d'),F=FONT_C,R=rng(41),RED='#b3202a',BR='#3a2a1f';
+  x.clearRect(0,0,W,H);
+  // kertas krem bertekstur
+  x.fillStyle=lg(x,0,0,W,H,[[0,'#f8efdc'],[.5,'#f3e6cc'],[1,'#ead9b8']]);x.fillRect(0,0,W,H);
+  for(let i=0;i<1100;i++){x.fillStyle='rgba('+(110+R()*40|0)+','+(80+R()*30|0)+',40,'+(.025+R()*.05)+')';const s=1+R()*2.2;x.fillRect(R()*W,R()*H,s,s)}
+  let g=x.createRadialGradient(W/2,H/2,420,W/2,H/2,900);g.addColorStop(0,'rgba(120,80,30,0)');g.addColorStop(1,'rgba(120,80,30,.2)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  // bingkai ganda
+  rr(x,36,36,W-72,H-72,26);x.strokeStyle=RED;x.lineWidth=6;x.stroke();
+  rr(x,58,58,W-116,H-116,16);x.strokeStyle='#c9a24b';x.lineWidth=2.5;x.stroke();
+  for(let i=0;i<30;i++){x.fillStyle='rgba(201,162,75,.8)';x.beginPath();x.arc(100+i*(W-200)/29,47,2.6,0,6.283);x.fill();x.beginPath();x.arc(100+i*(W-200)/29,H-47,2.6,0,6.283);x.fill()}
+  // dekorasi sudut
+  nPine(x,56,64,270,.78,1);nPine(x,56,64,190,.28,.9);nHolly(x,150,168,-.5,1);
+  nPine(x,W-56,H-64,270,Math.PI+.78,1);nPine(x,W-56,H-64,190,Math.PI+.28,.9);nHolly(x,W-146,H-170,2.6,1);
+  nPine(x,56,H-64,230,-.78,.95);nHolly(x,150,H-170,.6,.85);
+  // pita sudut kanan atas
+  x.save();x.beginPath();x.rect(0,0,W,H);x.clip();
+  x.strokeStyle='rgba(0,0,0,.18)';x.lineWidth=76;x.lineCap='butt';x.beginPath();x.moveTo(W-236,-12);x.lineTo(W+12,236);x.stroke();
+  x.strokeStyle=lg(x,W-240,0,W,240,[[0,'#d6202f'],[.5,'#ff4b58'],[1,'#a50f22']]);x.lineWidth=70;x.beginPath();x.moveTo(W-240,-16);x.lineTo(W+16,240);x.stroke();
+  x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=3;x.setLineDash([12,10]);x.beginPath();x.moveTo(W-253,-3);x.lineTo(W+3,253);x.moveTo(W-227,-29);x.lineTo(W+29,227);x.stroke();x.setLineDash([]);x.restore();
+  nBow(x,W-112,112,.8,.78);
+  // judul
+  x.textAlign='center';x.textBaseline='middle';
+  x.font='400 108px '+F;x.fillStyle='rgba(255,255,255,.8)';x.fillText('Selamat Natal',W/2+3,163);
+  x.fillStyle=RED;x.fillText('Selamat Natal',W/2,160);
+  // pemisah hiasan
+  x.strokeStyle='#c9a24b';x.lineWidth=3;x.lineCap='round';
+  x.beginPath();x.moveTo(330,248);x.lineTo(490,248);x.moveTo(590,248);x.lineTo(750,248);x.stroke();
+  x.save();x.translate(W/2,248);x.strokeStyle='#c9a24b';x.lineWidth=3.5;for(let k=0;k<4;k++){x.rotate(Math.PI/4);x.beginPath();x.moveTo(-18,0);x.lineTo(18,0);x.stroke()}x.restore();
+  x.beginPath();x.arc(W/2,248,5,0,6.283);x.fillStyle=RED;x.fill();
+  x.fillStyle='#8a6a4a';x.font='400 28px '+F;x.fillText(fmtWaktu(L.ts)+'  ·  '+CARD_HANDLE,W/2,296);
+  // isi pesan
+  body3(x,L,pi,140,336,L.d.cw,724-(L.N>1?60:0),BR,F,true);
+  page3(x,L,pi,W/2,1082,'#8a6a4a',F);
+  // label kado: Untuk / Dari
+  x.save();x.translate(W/2,1192);x.rotate(-.035);
+  const tagP=()=>{x.beginPath();x.moveTo(-234,-70);x.lineTo(270,-70);x.lineTo(270,70);x.lineTo(-234,70);x.lineTo(-282,24);x.lineTo(-282,-24);x.closePath()};
+  x.strokeStyle='#b3202a';x.lineWidth=5;x.lineCap='round';x.beginPath();x.moveTo(-250,0);x.bezierCurveTo(-330,-30,-350,-110,-300,-150);x.stroke();
+  x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=2;x.setLineDash([8,8]);x.stroke();x.setLineDash([]);
+  x.save();x.shadowColor='rgba(60,30,10,.35)';x.shadowBlur=18;x.shadowOffsetY=8;tagP();x.fillStyle=lg(x,0,-70,0,70,[[0,'#e6c897'],[1,'#cba56d']]);x.fill();x.restore();
+  tagP();x.strokeStyle='#8a6a3a';x.lineWidth=3;x.lineJoin='round';x.stroke();
+  x.save();x.translate(0,0);x.scale(.94,.88);tagP();x.restore();
+  x.strokeStyle='rgba(120,80,40,.45)';x.lineWidth=2;x.setLineDash([6,6]);x.beginPath();x.moveTo(-228,-58);x.lineTo(258,-58);x.lineTo(258,58);x.lineTo(-228,58);x.stroke();x.setLineDash([]);
+  x.fillStyle='#f3e6cc';x.beginPath();x.arc(-248,0,10,0,6.283);x.fill();x.strokeStyle='#8a6a3a';x.lineWidth=3;x.stroke();
+  x.textAlign='left';x.textBaseline='middle';
+  const rows=[];if(L.to)rows.push(['Untuk',L.to]);if(L.from)rows.push(['Dari',L.from]);
+  if(!rows.length){x.textAlign='center';x.fillStyle=RED;x.font='400 46px '+F;x.fillText(fit(x,'Dari '+CARD_HANDLE,470),10,2)}
+  else rows.forEach((r,i)=>{const yy=rows.length===1?2:(i?28:-26);
+    x.font='400 34px '+F;x.fillStyle='#8a6a3a';x.fillText(r[0],-210,yy);
+    x.font='400 50px '+F;x.fillStyle=RED;x.fillText(fit(x,r[1],360),-100,yy-2)});
+  x.restore();
+  }
+Object.assign(DES,{
+  natal:{name:'Kartu Natal',cw:800,ch:724,pad:0,row:0,tph:0,tpv:0,stat:36,smax:64,smin:40,sm:44,font:FONT_C,draw:drawNatal}
+});
+
+// ====== DESAIN: KARTU TAHUN BARU (kertas krem, bingkai navy, tahun dengan orbit, siluet kota) ======
+const FONT_NYS="'Poppins','Helvetica Neue',Helvetica,Arial,sans-serif",FONT_NYT="'Times New Roman',Times,'Liberation Serif',serif";
+function nySpark(x,cx,cy,r,col){
+  x.save();x.translate(cx,cy);x.fillStyle=col;x.beginPath();
+  x.moveTo(0,-r);x.quadraticCurveTo(r*.1,-r*.1,r,0);x.quadraticCurveTo(r*.1,r*.1,0,r);x.quadraticCurveTo(-r*.1,r*.1,-r,0);x.quadraticCurveTo(-r*.1,-r*.1,0,-r);
+  x.fill();x.restore();
+}
+function nyCity(x,R,dir,NAVY,CREAM){
+  const base=1300;let px=-10;
+  while(px<400){const w=38+R()*34,bx=dir>0?px:W-px-w;let h=px+w>170?60+R()*34:100+R()*150;
+    x.fillStyle=NAVY;x.fillRect(bx,base-h,w,h+60);
+    x.fillStyle=CREAM;
+    for(let wy=base-h+14;wy<base-16;wy+=22)for(let wx=bx+9;wx<bx+w-12;wx+=17)if(R()>.4)x.fillRect(wx,wy,8,11);
+    px+=w+(R()<.3?-6:4)}
+}
+function nyCloud(x,cx,cy,s){
+  x.fillStyle='#8b99b8';x.beginPath();
+  [[0,0,64],[78,16,50],[-78,22,48],[40,-22,48],[-38,-18,44]].forEach(c=>{x.moveTo(cx+(c[0]+c[2])*s,cy+c[1]*s);x.arc(cx+c[0]*s,cy+c[1]*s,c[2]*s,0,6.283)});
+  x.fill();
+  x.strokeStyle='rgba(255,255,255,.3)';x.lineWidth=3;x.lineCap='round';x.beginPath();x.arc(cx+40*s,cy-22*s,48*s,3.6,5.0);x.stroke();
+}
+function drawNewYear(cv,c,pi,L){
+  const x=cv.getContext('2d'),R=rng(2027),NAVY='#22345c',CREAM='#f4ebdc',FT=FONT_NYT,FS=FONT_NYS;
+  const d0=new Date(L.ts),yr=d0.getMonth()===11?d0.getFullYear()+1:d0.getFullYear();
+  x.clearRect(0,0,W,H);
+  // kertas krem
+  x.fillStyle=lg(x,0,0,0,H,[[0,'#f6eee0'],[1,'#efe4d1']]);x.fillRect(0,0,W,H);
+  for(let i=0;i<900;i++){x.fillStyle='rgba(120,100,70,'+(.02+R()*.035)+')';const s=1+R()*2;x.fillRect(R()*W,R()*H,s,s)}
+  // bingkai
+  rr(x,38,38,W-76,H-76,44);x.strokeStyle=NAVY;x.lineWidth=3;x.stroke();
+  // atas: lonjong tahun + garis + kilau
+  x.strokeStyle=NAVY;x.lineWidth=2;x.beginPath();x.moveTo(150,90);x.lineTo(440,90);x.moveTo(640,90);x.lineTo(930,90);x.stroke();
+  x.beginPath();x.ellipse(540,90,68,30,0,0,6.283);x.stroke();
+  x.textAlign='center';x.textBaseline='middle';x.fillStyle=NAVY;x.font='400 36px '+FT;x.fillText(String(yr),540,92);
+  nySpark(x,86,90,30,NAVY);nySpark(x,994,90,30,NAVY);
+  // judul
+  let ts=104;x.font='700 '+ts+'px '+FT;while(x.measureText('Selamat Tahun Baru').width>840&&ts>60){ts-=2;x.font='700 '+ts+'px '+FT}
+  x.fillStyle=NAVY;x.fillText('Selamat Tahun Baru',W/2,196);
+  // tahun besar + orbit
+  x.save();x.translate(540,365);x.rotate(-.13);x.strokeStyle=NAVY;x.lineWidth=2;x.beginPath();x.ellipse(0,0,390,84,0,0,6.283);x.stroke();x.restore();
+  x.font='700 226px '+FT;x.fillStyle=NAVY;x.fillText(String(yr),540,368);
+  nySpark(x,850,338,22,NAVY);
+  // pemisah
+  x.strokeStyle=NAVY;x.lineWidth=2;x.beginPath();x.moveTo(205,498);x.lineTo(500,498);x.moveTo(580,498);x.lineTo(875,498);x.stroke();
+  nySpark(x,540,498,30,NAVY);
+  nySpark(x,108,470,15,NAVY);nySpark(x,978,690,27,NAVY);nySpark(x,108,830,17,NAVY);
+  x.fillStyle='rgba(34,52,92,.6)';x.font='400 24px '+FS;x.fillText(fmtWaktu(L.ts)+'  ·  '+CARD_HANDLE,W/2,540);
+  // isi pesan (rata tengah)
+  const MY=566,MH=440-(L.N>1?34:0);
+  if(pi<L.nImg)drawContain(x,IMGC[L.imgs[pi]],140,MY,800,MH);
+  else{const lines=L.pages[pi-L.nImg]||[],lh=L.size*1.42,top=MY+(L.multi?0:Math.max(0,(MH-lines.length*lh)/2));
+    x.textAlign='center';x.textBaseline='middle';x.fillStyle=NAVY;x.font='400 '+L.size+'px '+FS;
+    lines.forEach((l,i)=>x.fillText(l,W/2,top+lh*(i+.5)))}
+  page3(x,L,pi,W/2,1024,'rgba(34,52,92,.6)',FS);
+  // kotak Untuk / Dari
+  rr(x,190,1050,700,142,40);x.strokeStyle=NAVY;x.lineWidth=2.5;x.stroke();
+  const rows=[];if(L.to)rows.push(['Untuk',L.to]);if(L.from)rows.push(['Dari',L.from]);
+  x.textAlign='left';x.textBaseline='middle';
+  if(!rows.length){x.textAlign='center';x.fillStyle=NAVY;x.font='400 40px '+FS;x.fillText(CARD_HANDLE,540,1121)}
+  else rows.forEach((r,i)=>{const yy=rows.length===1?1121:(i?1156:1090);
+    x.font='400 34px '+FS;x.fillStyle=NAVY;x.fillText(r[0]+' :',232,yy);
+    x.strokeStyle=NAVY;x.lineWidth=2;x.beginPath();x.moveTo(410,yy+17);x.lineTo(850,yy+17);x.stroke();
+    x.font='400 42px '+FONT_C;x.fillText(fit(x,r[1],430),418,yy-2)});
+  // siluet kota
+  nyCity(x,R,1,NAVY,CREAM);nyCity(x,R,-1,NAVY,CREAM);
+  x.fillStyle=NAVY;x.fillRect(W-132,1040,34,300);x.beginPath();x.moveTo(W-136,1040);x.lineTo(W-115,950);x.lineTo(W-94,1040);x.fill();x.fillRect(W-116,900,2,60);
+  x.fillStyle=CREAM;for(let wy=1070;wy<1280;wy+=24)for(let wx=W-126;wx<W-104;wx+=14)if(R()>.4)x.fillRect(wx,wy,6,10);
+  x.fillStyle=NAVY;x.beginPath();x.moveTo(0,1296);x.quadraticCurveTo(270,1270,540,1296);x.quadraticCurveTo(810,1322,W,1290);x.lineTo(W,H);x.lineTo(0,H);x.fill();
+  nyCloud(x,50,1330,1.05);nyCloud(x,W-30,1335,1.1);
+}
+Object.assign(DES,{
+  newyear:{name:'Kartu Tahun Baru',cw:760,ch:440,pad:0,row:0,tph:0,tpv:0,stat:36,smax:52,smin:36,sm:40,font:FONT_NYS,draw:drawNewYear}
+});
+
+
 
 // ====== CAROUSEL (geser ke kanan seperti feed Instagram) ======
 function makeCar(c){
@@ -2098,7 +2272,7 @@ function setTab(t){
   $('#dash').classList.toggle('hide',t!=='home');$('#kol').classList.toggle('hide',t!=='kol');$('#ban').classList.toggle('hide',t!=='ban');$('#sta').classList.toggle('hide',t!=='sta');
   if(t==='home')loadAdm();
   if(t==='kol')renderKol();
-  if(t==='ban'){loadTh();loadNy();loadHdr();loadBan()}
+  if(t==='ban'){loadHa();loadTh();loadNy();loadPd();loadHdr();loadBan()}
   if(t==='sta')loadStats();
   scrollTo(0,0);
 }
@@ -2324,6 +2498,57 @@ $('#admGo').onclick=async()=>{
 };
 setInterval(()=>{if(ADM)renderAdm()},20000);
 
+// ====== ANIMASI + SAPAAN BERANDA ======
+let HG={mode:'default',text:''},CDA={on:false,text:'',pos:'before',target:''};
+const p2=n=>String(n).padStart(2,'0');
+function toLocalInput(iso){const d=new Date(iso);if(!iso||isNaN(d))return '';return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'T'+p2(d.getHours())+':'+p2(d.getMinutes())}
+function cdPreview(){
+  const t=$('#cdTx').value.trim(),v=$('#cdDt').value,pos=document.querySelector('#cdPs .on').dataset.m;
+  if(!v){$('#cdPv').textContent='Pilih tanggal dan jam dulu';return}
+  const ms=new Date(v)-Date.now();if(!(ms>0)){$('#cdPv').textContent='Waktu sudah lewat, countdown tidak akan tampil';return}
+  const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),mi=Math.floor(s%3600/60),c=s%60;
+  const cd=(d?d+' hari ':'')+h+' jam '+mi+' menit '+c+' detik';
+  $('#cdPv').textContent='Contoh: '+(pos==='after'?cd+(t?' '+t:''):(t?t+' ':'')+cd);
+}
+function renderCdA(){$('#cdOn').checked=CDA.on;$('#cdTx').value=CDA.text;$('#cdDt').value=toLocalInput(CDA.target);
+  document.querySelectorAll('#cdPs button').forEach(b=>b.classList.toggle('on',b.dataset.m===CDA.pos));cdPreview()}
+$('#cdPs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#cdPs button').forEach(x=>x.classList.toggle('on',x===b));cdPreview()};
+['#cdTx','#cdDt'].forEach(s=>$(s).addEventListener('input',cdPreview));
+$('#cdSave').onclick=async()=>{
+  const on=$('#cdOn').checked,v=$('#cdDt').value;
+  if(on&&!v){toast('Pilih tanggal dan jam dulu');return}
+  const val={on,text:$('#cdTx').value.trim().slice(0,80),pos:document.querySelector('#cdPs .on').dataset.m,target:v?new Date(v).toISOString():''};
+  if(await saveSetting('home_countdown',val)){CDA=val;toast(on?'Countdown disimpan':'Countdown dimatikan')}
+};
+function renderHa(m){document.querySelectorAll('#haCh button').forEach(b=>b.classList.toggle('on',b.dataset.m===m))}
+function renderHg(){document.querySelectorAll('#hgCh button').forEach(b=>b.classList.toggle('on',b.dataset.m===HG.mode));$('#hgRow').classList.toggle('hide',HG.mode!=='custom');$('#hgIn').value=HG.text||''}
+async function loadHa(){
+  const {data,error}=await sb.from('app_settings').select('key,value').in('key',['home_anim','home_greet','home_countdown']);
+  if(error){toast('Gagal memuat pengaturan beranda: '+error.message);return}
+  let m='default';HG={mode:'default',text:''};CDA={on:false,text:'',pos:'before',target:''};
+  (data||[]).forEach(r=>{if(!r.value)return;if(r.key==='home_anim')m=r.value.mode==='festive'?'festive':'default';if(r.key==='home_countdown')CDA={on:!!r.value.on,text:String(r.value.text||''),pos:r.value.pos==='after'?'after':'before',target:r.value.target||''};if(r.key==='home_greet')HG={mode:r.value.mode==='custom'?'custom':'default',text:String(r.value.text||'')}});
+  renderHa(m);renderHg();renderCdA();
+}
+async function saveSetting(key,value){
+  const {error}=await sb.from('app_settings').upsert({key,value,updated_at:new Date().toISOString()});
+  if(error){toast('Gagal menyimpan: '+error.message);return false}return true;
+}
+$('#haCh').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(await saveSetting('home_anim',{mode:b.dataset.m})){renderHa(b.dataset.m);toast(b.dataset.m==='festive'?'Beranda: Tahun Baru + Natal':'Beranda: Default')}else loadHa();
+};
+$('#hgCh').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.m==='custom'){HG.mode='custom';renderHg();$('#hgIn').focus();return}
+  const old=HG.mode;HG.mode='default';
+  if(await saveSetting('home_greet',{mode:'default',text:HG.text})){renderHg();toast('Sapaan: Default')}else{HG.mode=old;renderHg()}
+};
+$('#hgSave').onclick=async()=>{
+  const t=$('#hgIn').value.trim().slice(0,80);
+  if(!t){toast('Tulis teks sapaan dulu');return}
+  if(await saveSetting('home_greet',{mode:'custom',text:t})){HG={mode:'custom',text:t};renderHg();toast('Sapaan disimpan')}
+};
+
 // ====== EFEK TAHUN BARU ======
 async function loadNy(){
   const {data,error}=await sb.from('app_settings').select('value').eq('key','bg_effect').limit(1);
@@ -2333,6 +2558,51 @@ async function loadNy(){
 $('#nyT').onchange=async e=>{
   const cb=e.target,{error}=await sb.from('app_settings').upsert({key:'bg_effect',value:{on:cb.checked,theme:'newyear'},updated_at:new Date().toISOString()});
   if(error){toast('Gagal menyimpan: '+error.message);cb.checked=!cb.checked}
+};
+
+
+// ====== DESAIN POSTER YANG DIPAKAI (app_settings.poster_designs) ======
+let PD={mode:'all'},PDS=new Set();
+function pdCount(){$('#pdCnt').textContent=PDS.size+' dari '+Object.keys(DES).length+' desain dipilih'}
+function renderPd(list){
+  document.querySelectorAll('#pdCh button').forEach(b=>b.classList.toggle('on',b.dataset.m===PD.mode));
+  const cu=PD.mode==='custom';$('#pdList').classList.toggle('hide',!cu);$('#pdAct').classList.toggle('hide',!cu);
+  if(!cu)return;
+  if(list!==false){
+    const l=$('#pdList');l.textContent='';
+    Object.keys(DES).forEach(k=>{
+      const r=document.createElement('div');r.className='cell';
+      const t=document.createElement('span');t.style.cssText='width:auto;flex:1';t.textContent=DES[k].name;
+      const lb=document.createElement('label');lb.className='sw';lb.style.flex='none';
+      const cb=document.createElement('input');cb.type='checkbox';cb.checked=PDS.has(k);cb.setAttribute('aria-label',DES[k].name);
+      cb.onchange=()=>{cb.checked?PDS.add(k):PDS.delete(k);pdCount()};
+      lb.append(cb,document.createElement('i'));r.append(t,lb);l.appendChild(r);
+    });
+  }
+  pdCount();
+}
+async function loadPd(){
+  const {data,error}=await sb.from('app_settings').select('value').eq('key','poster_designs').limit(1);
+  if(error){toast('Gagal memuat pengaturan desain: '+error.message);return}
+  const v=data&&data[0]&&data[0].value;PDS=new Set();
+  if(v&&v.mode==='custom'&&Array.isArray(v.keys)){PD.mode='custom';v.keys.filter(k=>DES[k]).forEach(k=>PDS.add(k))}
+  else{PD.mode='all';if(v&&Array.isArray(v.keys))v.keys.filter(k=>DES[k]).forEach(k=>PDS.add(k))}
+  renderPd();
+}
+$('#pdCh').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.m==='custom'){
+    if(PD.mode==='custom')return;
+    PD.mode='custom';if(!PDS.size)Object.keys(DES).forEach(k=>PDS.add(k));
+    renderPd();toast('Centang desain yang dipakai, lalu Simpan');return;
+  }
+  if(PD.mode==='all')return;
+  if(await saveSetting('poster_designs',{mode:'all',keys:[...PDS]})){PD.mode='all';renderPd();toast('Poster: semua desain dipakai')}
+};
+$('#pdAll').onclick=()=>{Object.keys(DES).forEach(k=>PDS.add(k));renderPd()};
+$('#pdSave').onclick=async()=>{
+  if(!PDS.size){toast('Pilih minimal satu desain');return}
+  if(await saveSetting('poster_designs',{mode:'custom',keys:[...PDS]}))toast(PDS.size+' desain poster dipakai');
 };
 
 // ====== TEKS HEADER ======
