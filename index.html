@@ -170,6 +170,31 @@ details textarea{border-top:.5px solid var(--bd)}
 .bsr2{display:flex;align-items:center;gap:12px;width:100%}
 .bsr2 input[type=range]{flex:1;accent-color:var(--ac)}
 .bsr2 em{font-style:normal;min-width:38px;text-align:right;color:var(--mut);font-size:14px}
+
+/* ===== REDESAIN ADMIN: bersih, terkelompok, tidak berdempetan ===== */
+.stk{position:sticky;top:0;z-index:6;background:var(--bg);margin:0 -16px 4px;padding:6px 16px 10px}
+.seg4{grid-template-columns:repeat(4,1fr);margin:0}
+.seg button{min-height:38px;padding:6px 4px}
+.tbp{animation:spIn .25s ease both}
+@keyframes spIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.gh{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.03em;margin:26px 16px 8px}
+.gh:first-child{margin-top:8px}
+.gh small{display:block;margin-top:3px;font-size:12.5px;font-weight:400;text-transform:none;letter-spacing:0;line-height:1.35}
+.grp{margin-bottom:6px}
+.tg{padding:10px 16px;min-height:62px}
+.tg .tx{flex:1;min-width:0}
+.tg .tx b{display:block;font-weight:600;font-size:16px;line-height:1.25}
+.tg .tx small{display:block;margin-top:3px;font-size:12.5px;color:var(--mut);line-height:1.35}
+.tg .sw{flex:none;min-height:44px;margin-left:8px}
+.grp .cell .btn,.grp>.adc+.cell .btn{min-height:46px}
+.grp .cell:has(>.btn:only-child){padding:10px 16px}
+.addb{margin:10px 0 14px}
+.acts .btn{min-height:46px}
+#hList .link,#thList .link{flex:none;color:var(--err);background:var(--fill);border-radius:10px;padding:0 14px;min-height:38px;margin-left:12px;font-weight:600;font-size:15px}
+.thc .link{margin-left:12px}
+.btn.dl{min-height:44px;background:rgba(255,59,48,.12)}
+.bspost,.post{margin-bottom:14px}
+@media (max-width:360px){.seg button{font-size:13px}.gh{margin-left:12px;margin-right:12px}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Patrick+Hand&display=swap">
 <style>
@@ -238,6 +263,35 @@ h1{font-size:22px}
 .post{padding:12px}
 .ph{font-size:12px}
 .sx .sh,.sh{font-size:12px}
+/* ===== FINAL: Beranda & Koleksi ===== */
+.stk{top:var(--tph,56px);z-index:15;margin:0 -14px 8px;padding:8px 14px 10px}
+.seg4,#dash .seg{margin:0}
+.gh{margin:22px 14px 8px}
+.gh:first-child{margin-top:4px}
+#adm{margin-bottom:0}
+.ads{padding:14px 16px;font-size:16px}
+#adm .adc{padding:0 16px 14px;gap:8px}
+#adm .adc button{min-height:40px;padding:0 16px;font-size:14px}
+#adm .adg{padding:0 16px 16px}
+#adm .adg .go{min-height:50px;font-size:16px}
+#list .post{padding:14px;border-radius:20px;margin-bottom:16px}
+#list .post .ph{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-bottom:12px}
+#list .post .ph .tpc{flex:none}
+#list .post .ph>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list .post .ph .devchip{flex:none;margin-left:auto;min-height:32px;padding:0 12px}
+#list .post .acts{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+#list .post .acts>.btn{width:100%;flex:none;min-height:50px;font-size:16px}
+#list .post .acts .r2{display:flex;gap:10px}
+#list .post .acts .r2 .btn{flex:1;min-height:46px;font-size:15px}
+#list .post .acts .r2 .btn:first-child:not(:last-child){background:rgba(52,199,89,.16);color:var(--ok)}
+.devbar{padding:12px}
+#dash>.acts{gap:10px;margin:8px 0 0}
+#dash>.acts .btn{flex:1;min-height:46px;font-size:15px}
+details.grp summary{display:flex;align-items:center;justify-content:space-between;min-height:50px;font-weight:600;color:var(--tx)}
+details.grp summary::-webkit-details-marker{display:none}
+details.grp summary::after{content:'›';font-size:22px;color:var(--mut);transition:transform .2s}
+details[open].grp summary::after{transform:rotate(90deg)}
+.kc{padding:10px}
 </style>
 </head>
 <body>
@@ -254,6 +308,7 @@ h1{font-size:22px}
   </section>
 
   <section id="dash" class="hide">
+    <h2 class="gh">Status online</h2>
     <div class="grp" id="adm">
       <div class="ads" id="admS"><i></i><span id="admTx">Offline</span><small id="admSm"></small></div>
       <div id="admPick">
@@ -262,55 +317,98 @@ h1{font-size:22px}
       </div>
       <div class="adg"><button class="go" id="admGo" type="button">Mulai online</button></div>
     </div>
-    <div class="seg"><button type="button" class="on" data-f="todo">Antrean</button><button type="button" data-f="fin">Selesai</button></div>
+    <h2 class="gh">Confess</h2>
+    <div class="stk"><div class="seg"><button type="button" class="on" data-f="todo">Antrean</button><button type="button" data-f="fin">Selesai</button></div></div>
     <div id="list"></div>
-    <div style="text-align:center"><div class="msg" id="cnt">Memuat…</div><button class="link" id="ref" type="button">Muat ulang</button> <button class="link" id="banList" type="button">Daftar ban &amp; blokir</button></div>
+    <div class="msg" id="cnt" style="text-align:center">Memuat…</div>
+    <div class="acts" style="margin-bottom:8px"><button class="btn" id="ref" type="button">Muat ulang</button><button class="btn" id="banList" type="button">Daftar ban &amp; blokir</button></div>
   </section>
 
   <section id="kol" class="hide">
     <details class="grp">
-      <summary>Coba teks contoh</summary>
+      <summary>Teks contoh</summary>
       <label class="cell"><span>Untuk</span><input id="kto" value="Rani"></label>
       <label class="cell"><span>Dari</span><input id="kfr" value="Dika"></label>
       <textarea id="kmsg" rows="3" aria-label="Pesan">Semoga harimu menyenangkan dan semua urusanmu dimudahkan. Jangan lupa istirahat ya!</textarea>
       <label class="cell chk"><span>Sertakan gambar</span><input type="checkbox" id="kimg"></label>
     </details>
+    <h2 class="gh">Desain poster</h2>
     <div class="grid" id="kgrid"></div>
   </section>
   <section id="ban" class="hide">
-    <div class="grp hide" id="thList"></div>
-    <button class="go addb" id="thNew" type="button">Tema baru</button>
-    <div class="grp hide" id="thForm">
-      <label class="cell"><span>Nama</span><input id="thName" maxlength="24" placeholder="Nama tema"></label>
-      <label class="cell"><span>Gambar</span><input id="thImg" placeholder="Latar (opsional), mis. bg.jpg"></label>
-      <div class="thh">Mode terang</div>
-      <div class="thf" id="thL"></div>
-      <div class="thh">Mode gelap</div>
-      <div class="thf" id="thD"></div>
-      <div class="thf"><button class="btn pri" id="thSave" type="button">Simpan tema</button></div>
+    <div class="stk"><div class="seg seg4" id="tbSeg" role="tablist" aria-label="Bagian tampilan">
+      <button type="button" class="on" data-p="home">Beranda</button><button type="button" data-p="music">Musik</button><button type="button" data-p="theme">Tema</button><button type="button" data-p="banner">Banner</button>
+    </div></div>
+
+    <div class="tbp" data-sp="home">
+      <h2 class="gh">Animasi masuk</h2>
+      <div class="grp">
+        <div class="cell tg"><div class="tx"><b>Animasi masuk</b></div><label class="sw"><input type="checkbox" id="inOn" aria-label="Animasi masuk"><i></i></label></div>
+        <div class="cell tg"><div class="tx"><b>Gerbang "Masuk"</b></div><label class="sw"><input type="checkbox" id="gtOn" aria-label="Gerbang masuk"><i></i></label></div>
+      </div>
+
+      <h2 class="gh">Suasana beranda</h2>
+      <div class="grp"><div class="adc" id="haCh"><button type="button" data-m="default" class="on">Default</button><button type="button" data-m="festive">Tahun Baru + Natal</button></div></div>
+
+      <h2 class="gh">Teks sapaan</h2>
+      <div class="grp"><div class="adc" id="hgCh"><button type="button" data-m="default" class="on">Default</button><button type="button" data-m="custom">Ketik sendiri</button></div><div class="cell hide" id="hgRow"><input id="hgIn" maxlength="80" placeholder="Tulis teks sapaan (maks. 80 huruf)"><button class="btn pri" id="hgSave" type="button">Simpan</button></div></div>
+
+      <h2 class="gh">Hitung mundur</h2>
+      <div class="grp"><div class="cell tg"><div class="tx"><b>Tampilkan hitung mundur</b></div><label class="sw"><input type="checkbox" id="cdOn" aria-label="Aktifkan countdown"><i></i></label></div>
+        <label class="cell"><span>Teks</span><input id="cdTx" maxlength="80" placeholder="mis. lagi menuju ujian"></label>
+        <label class="cell"><span>Waktu</span><input id="cdDt" type="datetime-local"></label>
+        <div class="adc" id="cdPs"><button type="button" data-m="before" class="on">Teks di depan</button><button type="button" data-m="after">Teks di belakang</button></div>
+        <div class="msg" id="cdPv"></div>
+        <div class="cell"><button class="btn pri" id="cdSave" type="button">Simpan hitung mundur</button></div></div>
     </div>
-    <div class="grp"><div class="cell"><span style="width:auto;flex:1">Animasi beranda</span></div><div class="adc" id="haCh"><button type="button" data-m="default" class="on">Default</button><button type="button" data-m="festive">Tahun Baru + Natal</button></div></div>
-    <div class="grp"><div class="cell"><span style="width:auto;flex:1">Countdown beranda</span><label class="sw" style="flex:none"><input type="checkbox" id="cdOn" aria-label="Aktifkan countdown"><i></i></label></div>
-      <label class="cell"><span>Teks</span><input id="cdTx" maxlength="80" placeholder="mis. lagi menuju ujian"></label>
-      <label class="cell"><span>Waktu</span><input id="cdDt" type="datetime-local"></label>
-      <div class="adc" id="cdPs"><button type="button" data-m="before" class="on">Teks di depan</button><button type="button" data-m="after">Teks di belakang</button></div>
-      <div class="msg" id="cdPv"></div>
-      <div class="cell"><button class="btn pri" id="cdSave" type="button" style="margin-left:auto">Simpan countdown</button></div></div>
-    <div class="grp"><div class="cell"><span style="width:auto;flex:1">Teks sapaan beranda</span></div><div class="adc" id="hgCh"><button type="button" data-m="default" class="on">Default</button><button type="button" data-m="custom">Ketik sendiri</button></div><div class="cell hide" id="hgRow"><input id="hgIn" maxlength="80" placeholder="Tulis teks sapaan (maks. 80 huruf)"><button class="btn pri" id="hgSave" type="button">Simpan</button></div></div>
-    <div class="grp"><div class="cell"><span style="width:auto;flex:1">Desain poster yang dipakai</span></div><div class="adc" id="pdCh"><button type="button" data-m="all" class="on">Semua desain</button><button type="button" data-m="custom">Pilih sendiri</button></div><div id="pdList" class="hide"></div><div class="cell hide" id="pdAct"><span id="pdCnt" style="width:auto;flex:1"></span><button class="btn" id="pdAll" type="button" style="color:var(--ac)">Pilih semua</button><button class="btn pri" id="pdSave" type="button">Simpan</button></div></div>
-    <div class="grp"><div class="cell"><span style="width:auto;flex:1">Gerbang masuk (layar "Masuk" sebelum intro)</span><label class="sw" style="flex:none"><input type="checkbox" id="gtOn" aria-label="Gerbang masuk"><i></i></label></div></div>
-    <div class="grp"><div class="cell"><span style="width:auto;flex:1">Backsound beranda</span><label class="sw" style="flex:none"><input type="checkbox" id="bsOn" aria-label="Aktifkan backsound"><i></i></label></div><div class="cell"><span style="width:auto;flex:1">Putar langsung saat pengunjung masuk web</span><label class="sw" style="flex:none"><input type="checkbox" id="bsAuto" aria-label="Putar otomatis"><i></i></label></div><div class="cell"><span style="width:auto;flex:1">Acak urutan lagu</span><label class="sw" style="flex:none"><input type="checkbox" id="bsShuf" aria-label="Acak urutan"><i></i></label></div><div class="cell"><span>Volume</span><div class="bsr2"><input type="range" id="bsVol" min="10" max="100" step="5" aria-label="Volume"><em id="bsVolV"></em></div></div></div>
-    <button class="go addb" id="bsAdd" type="button">Tambah lagu</button>
-    <input type="file" id="bsFile" accept="audio/*,.mp3,.m4a,.aac,.ogg,.wav,.opus" multiple hidden>
-    <div class="msg" id="bsMsg" style="margin:0 0 12px"></div>
-    <div id="bsList"></div>
-    <div class="grp"><div class="cell"><span style="width:auto;flex:1">Efek tahun baru</span><label class="sw" style="flex:none"><input type="checkbox" id="nyT" aria-label="Efek tahun baru"><i></i></label></div></div>
-    <div class="grp"><label class="cell"><span>Teks</span><input id="hIn" maxlength="30" placeholder="Teks header"></label></div>
-    <button class="go addb" id="hAdd" type="button">Tambah teks</button>
-    <div class="grp hide" id="hList"></div>
-    <button class="go addb" id="bAdd" type="button">Tambah banner</button>
-    <input type="file" id="bFile" accept="image/*" multiple hidden>
-    <div id="bList"></div>
+
+    <div class="tbp hide" data-sp="music">
+      <h2 class="gh">Pengaturan musik</h2>
+      <div class="grp">
+        <div class="cell tg"><div class="tx"><b>Aktifkan backsound</b></div><label class="sw"><input type="checkbox" id="bsOn" aria-label="Aktifkan backsound"><i></i></label></div>
+        <div class="cell tg"><div class="tx"><b>Putar langsung saat masuk</b></div><label class="sw"><input type="checkbox" id="bsAuto" aria-label="Putar otomatis"><i></i></label></div>
+        <div class="cell tg"><div class="tx"><b>Acak urutan lagu</b></div><label class="sw"><input type="checkbox" id="bsShuf" aria-label="Acak urutan"><i></i></label></div>
+        <div class="cell"><span>Volume</span><div class="bsr2"><input type="range" id="bsVol" min="10" max="100" step="5" aria-label="Volume"><em id="bsVolV"></em></div></div>
+      </div>
+      <h2 class="gh">Daftar lagu</h2>
+      <button class="go addb" id="bsAdd" type="button">+ Tambah lagu</button>
+      <input type="file" id="bsFile" accept="audio/*,.mp3,.m4a,.aac,.ogg,.wav,.opus" multiple hidden>
+      <div class="msg" id="bsMsg" style="margin:0 0 12px"></div>
+      <div id="bsList"></div>
+    </div>
+
+    <div class="tbp hide" data-sp="theme">
+      <h2 class="gh">Tema warna</h2>
+      <div class="grp hide" id="thList"></div>
+      <button class="go addb" id="thNew" type="button">+ Tema baru</button>
+      <div class="grp hide" id="thForm">
+        <label class="cell"><span>Nama</span><input id="thName" maxlength="24" placeholder="Nama tema"></label>
+        <label class="cell"><span>Gambar</span><input id="thImg" placeholder="Latar (opsional), mis. bg.jpg"></label>
+        <div class="thh">Mode terang</div>
+        <div class="thf" id="thL"></div>
+        <div class="thh">Mode gelap</div>
+        <div class="thf" id="thD"></div>
+        <div class="thf"><button class="btn pri" id="thSave" type="button">Simpan tema</button></div>
+      </div>
+
+      <h2 class="gh">Desain poster</h2>
+      <div class="grp"><div class="adc" id="pdCh"><button type="button" data-m="all" class="on">Semua desain</button><button type="button" data-m="custom">Pilih sendiri</button></div><div id="pdList" class="hide"></div><div class="cell hide" id="pdAct"><span id="pdCnt" style="width:auto;flex:1"></span><button class="btn" id="pdAll" type="button" style="color:var(--ac)">Pilih semua</button><button class="btn pri" id="pdSave" type="button">Simpan</button></div></div>
+
+      <h2 class="gh">Efek khusus</h2>
+      <div class="grp"><div class="cell tg"><div class="tx"><b>Efek tahun baru</b></div><label class="sw"><input type="checkbox" id="nyT" aria-label="Efek tahun baru"><i></i></label></div></div>
+    </div>
+
+    <div class="tbp hide" data-sp="banner">
+      <h2 class="gh">Teks header</h2>
+      <div class="grp"><label class="cell"><span>Teks</span><input id="hIn" maxlength="30" placeholder="Teks header"></label></div>
+      <button class="go addb" id="hAdd" type="button">+ Tambah teks</button>
+      <div class="grp hide" id="hList"></div>
+
+      <h2 class="gh">Banner</h2>
+      <button class="go addb" id="bAdd" type="button">+ Tambah banner</button>
+      <input type="file" id="bFile" accept="image/*" multiple hidden>
+      <div id="bList"></div>
+    </div>
   </section>
   <section id="sta" class="hide">
     <div class="seg" id="stR" style="grid-template-columns:repeat(3,1fr)"><button type="button" data-r="7">7 hari</button><button type="button" class="on" data-r="14">14 hari</button><button type="button" data-r="30">30 hari</button></div>
@@ -2175,8 +2273,10 @@ async function load(){
     const btn=(t,cls,fn)=>{const b=document.createElement('button');b.type='button';b.className='btn '+cls;b.textContent=t;b.onclick=fn;return b};
     const acts=document.createElement('div');acts.className='acts';
     acts.append(btn('Bagikan ke IG','pri',share));
-    if(!fin)acts.append(btn('Selesai','',()=>setDone(c,true)));
-    const m=btn('⋯','more',more);m.setAttribute('aria-label','Opsi lainnya');acts.append(m);
+    const r2=document.createElement('div');r2.className='r2';
+    if(!fin)r2.append(btn('Tandai selesai','',()=>setDone(c,true)));
+    const m=btn('Opsi lainnya','',more);m.setAttribute('aria-label','Opsi lainnya');r2.append(m);
+    acts.append(r2);
     const head=document.createElement('div');head.className='ph';
     const tm=document.createElement('span');
     if(c.created_at)tm.textContent=new Date(c.created_at).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -2206,8 +2306,8 @@ async function load(){
   if(!show.length){const e=document.createElement('div');e.className='empty';e.textContent=isFin?'Belum ada confess yang selesai.':'Antrean kosong. Semua sudah diposting.';list.appendChild(e)}
 }
 let curF='todo',authed=false;
-document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{
-  curF=b.dataset.f;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));load();
+document.querySelectorAll('#dash .seg button').forEach(b=>b.onclick=()=>{
+  curF=b.dataset.f;document.querySelectorAll('#dash .seg button').forEach(x=>x.classList.toggle('on',x===b));load();
 });
 function closeAs(){$('#as').classList.remove('on')}
 function openAs(items){
@@ -2303,6 +2403,17 @@ function setTab(t){
   scrollTo(0,0);
 }
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+// sub-menu tab Tampilan (Beranda / Musik / Tema / Banner)
+function setSp(p){
+  try{sessionStorage.setItem('admin_sp',p)}catch(e){}
+  document.querySelectorAll('#tbSeg button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  document.querySelectorAll('#ban .tbp').forEach(s=>s.classList.toggle('hide',s.dataset.sp!==p));
+  window.scrollTo({top:0});
+}
+document.querySelectorAll('#tbSeg button').forEach(b=>b.onclick=()=>setSp(b.dataset.p));
+function setTph(){const t=document.querySelector('.top');if(t)document.documentElement.style.setProperty('--tph',t.offsetHeight+'px')}
+addEventListener('resize',setTph);setTph();setTimeout(setTph,400);
+try{const p=sessionStorage.getItem('admin_sp');if(['home','music','theme','banner'].includes(p))setSp(p)}catch(e){}
 function showDash(on){
   authed=on;
   if(!on){closeLb();closeAs();$('#list').textContent='';CONF=[]}
@@ -2577,11 +2688,13 @@ $('#hgSave').onclick=async()=>{
 
 // ====== EFEK TAHUN BARU ======
 async function loadGate(){
-  const {data,error}=await sb.from('app_settings').select('value').eq('key','home_gate').limit(1);
-  if(error){toast('Gagal memuat pengaturan gerbang: '+error.message);return}
-  $('#gtOn').checked=!(data&&data[0]&&data[0].value&&data[0].value.on===false);
+  const {data,error}=await sb.from('app_settings').select('key,value').in('key',['home_gate','home_intro']);
+  if(error){toast('Gagal memuat pengaturan animasi: '+error.message);return}
+  const off=k=>(data||[]).some(r=>r.key===k&&r.value&&r.value.on===false);
+  $('#gtOn').checked=!off('home_gate');$('#inOn').checked=!off('home_intro');$('#gtOn').disabled=off('home_intro');$('#gtOn').closest('.tg').classList.toggle('dis',off('home_intro'));
 }
 $('#gtOn').onchange=async e=>{const cb=e.target;if(!await saveSetting('home_gate',{on:cb.checked}))cb.checked=!cb.checked;else toast(cb.checked?'Gerbang masuk aktif':'Gerbang masuk dimatikan')};
+$('#inOn').onchange=async e=>{const cb=e.target;if(!await saveSetting('home_intro',{on:cb.checked}))cb.checked=!cb.checked;else{$('#gtOn').disabled=!cb.checked;$('#gtOn').closest('.tg').classList.toggle('dis',!cb.checked);toast(cb.checked?'Animasi masuk aktif':'Animasi masuk mati')}};
 async function loadNy(){
   const {data,error}=await sb.from('app_settings').select('value').eq('key','bg_effect').limit(1);
   if(error){toast('Gagal memuat pengaturan efek: '+error.message);return}
@@ -2701,14 +2814,16 @@ function renderBs(){
         renderBs();toast('Cover tersimpan');
       }catch(err){toast('Gagal upload cover: '+(err&&err.message||err));renderBs()}
     };
-    const cvt=document.createElement('div');cvt.className='t';cvt.textContent=t.cover?'Cover tampil di pemutar pengunjung.':'Belum ada cover. Ketuk kotak untuk upload gambar.';
+    const cvt=document.createElement('div');cvt.className='t';cvt.textContent=t.cover?'Cover':'Belum ada cover';
     cvr.append(cvb,cvt);
     if(t.cover){const rm=document.createElement('button');rm.type='button';rm.className='btn dl';rm.textContent='Hapus cover';
-      rm.onclick=async()=>{const old={cover:t.cover,coverPath:t.coverPath,coverBucket:t.coverBucket};
+      rm.onclick=()=>openAs([['Hapus cover',async x=>{
+        if(!x.dataset.s){x.dataset.s=1;x.textContent='Ketuk lagi untuk menghapus';return false}
+        const old={cover:t.cover,coverPath:t.coverPath,coverBucket:t.coverBucket};
         delete t.cover;delete t.coverPath;delete t.coverBucket;
         if(!await saveBs()){Object.assign(t,old);return}
         if(old.coverPath)await sb.storage.from(old.coverBucket||'music').remove([old.coverPath]);
-        renderBs();toast('Cover dihapus')};
+        renderBs();toast('Cover dihapus')},'del']]);
       cvr.appendChild(rm)}
     bx.append(cvr,cvf);
     const meta=document.createElement('div');meta.className='bsmeta';meta.textContent=(t.file?t.file+'  ·  ':'')+bsFmt(t.dur)+(t.size?'  ·  '+(t.size/1048576).toFixed(1)+' MB':'');bx.appendChild(meta);
@@ -2786,7 +2901,7 @@ $('#bsFile').onchange=async e=>{
   renderBs();if(msg)toast(msg);else if(ok)toast(ok+' lagu ditambahkan');
 };
 $('#bsOn').onchange=async e=>{BS.on=e.target.checked;if(!await saveBs(BS.on?'Backsound aktif':'Backsound dimatikan')){BS.on=!BS.on;e.target.checked=BS.on}};
-$('#bsAuto').onchange=async e=>{BS.autoplay=e.target.checked;if(!await saveBs(BS.autoplay?'Lagu langsung diputar saat masuk (jika diblokir browser, mulai di sentuhan pertama)':'Putar langsung dimatikan')){BS.autoplay=!BS.autoplay;e.target.checked=BS.autoplay}};
+$('#bsAuto').onchange=async e=>{BS.autoplay=e.target.checked;if(!await saveBs(BS.autoplay?'Putar langsung aktif':'Putar langsung mati')){BS.autoplay=!BS.autoplay;e.target.checked=BS.autoplay}};
 $('#bsShuf').onchange=async e=>{BS.shuffle=e.target.checked;if(!await saveBs(BS.shuffle?'Urutan diacak':'Urutan sesuai daftar')){BS.shuffle=!BS.shuffle;e.target.checked=BS.shuffle}};
 $('#bsVol').oninput=e=>{$('#bsVolV').textContent=e.target.value+'%'};
 $('#bsVol').onchange=async e=>{const old=BS.volume;BS.volume=+e.target.value;if(!await saveBs('Volume '+BS.volume+'%')){BS.volume=old;e.target.value=old;$('#bsVolV').textContent=old+'%'}};
