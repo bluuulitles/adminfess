@@ -344,6 +344,7 @@ details[open].grp summary::after{transform:rotate(90deg)}
       <h2 class="gh">Animasi masuk</h2>
       <div class="grp">
         <div class="cell tg"><div class="tx"><b>Animasi masuk</b></div><label class="sw"><input type="checkbox" id="inOn" aria-label="Animasi masuk"><i></i></label></div>
+        <div class="cell tg"><div class="tx"><b>Sekali sehari</b></div><label class="sw"><input type="checkbox" id="dyOn" aria-label="Sekali sehari"><i></i></label></div>
         <div class="cell tg"><div class="tx"><b>Gerbang "Masuk"</b></div><label class="sw"><input type="checkbox" id="gtOn" aria-label="Gerbang masuk"><i></i></label></div>
       </div>
 
@@ -2153,6 +2154,74 @@ Object.assign(DES,{
   newyear:{name:'Kartu Tahun Baru',cw:760,ch:440,pad:0,row:0,tph:0,tpv:0,stat:36,smax:52,smin:36,sm:40,font:FONT_NYS,draw:drawNewYear}
 });
 
+// ====== DESAIN: iOS SELECTION TEXT (teks terpilih biru dengan pegangan seleksi) ======
+const FONT_SEL="'Helvetica Neue',Helvetica,Arial,'Liberation Sans','Open Sans',system-ui,sans-serif";
+function ftrLow(x,L,pi,col,y){ // waktu + @uty.fess di tengah bawah (opasitas rendah); penanda halaman di atasnya
+  x.save();x.textAlign='center';x.textBaseline='middle';x.fillStyle=col;x.globalAlpha=.36;
+  if(L.N>1){x.font='500 26px '+FONT_SEL;x.fillText((pi+1)+' / '+L.N+(pi<L.N-1?'  ·  geser ke kanan →':'  ·  selesai'),W/2,y-46)}
+  x.font='500 28px '+FONT_SEL;x.fillText(fmtWaktu(L.ts)+'  ·  '+CARD_HANDLE,W/2,y);
+  x.restore();
+}
+function drawSelText(cv,c,pi,L){
+  const x=cv.getContext('2d'),F=FONT_SEL;L=L||layout(c);pi=pi||0;
+  x.clearRect(0,0,W,H);x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  const Y0=210,AX=110,AW=860,isImg=pi<L.nImg,first=!isImg&&pi===L.nImg;
+  if(isImg){drawContain(x,IMGC[L.imgs[pi]],AX,Y0,AW,L.d.ch-60);ftrLow(x,L,pi,'#000',H-78);return}
+  const rowH=L.d.row,rows=[];if(first){if(L.to)rows.push('Untuk: '+L.to);if(L.from)rows.push('Dari: '+L.from)}
+  const rh=rows.length*rowH,lines=L.pages[pi-L.nImg]||[],lh=L.size*1.42,n=lines.length;
+  x.font='400 '+L.size+'px '+F;
+  const ws=lines.map(l=>x.measureText(l).width),mw=Math.max(1,...ws),x0=Math.round((W-mw)/2);
+  const availTop=Y0+rh,availH=L.d.ch-rh-(L.multi?60:0),th=n*lh;
+  const top=Math.max(availTop+lh*.22,L.multi?availTop:availTop+(availH-th)/2);
+  // Untuk / Dari
+  x.textAlign='left';x.textBaseline='middle';x.fillStyle='#8e8e93';x.font='500 38px '+F;
+  rows.forEach((r,i)=>x.fillText(fit(x,r,AW),Math.max(AX,Math.min(x0,W-AX-200)),Y0+rowH*(i+.5)));
+  // blok seleksi: tiap baris satu kotak, tumpang tindih antar baris lebih gelap
+  x.font='400 '+L.size+'px '+F;
+  const rH=lh*1.38,tops=lines.map((_,i)=>top+lh*(i+.5)-rH/2);
+  x.fillStyle='#a9d2e6';
+  lines.forEach((l,i)=>{if(ws[i]>0)x.fillRect(x0-4,tops[i],ws[i]+10,rH)});
+  x.fillStyle='#6fd1e8';
+  for(let i=0;i<n-1;i++){const ox=Math.min(ws[i],ws[i+1]);if(ox>0)x.fillRect(x0-4,tops[i+1],ox+10,tops[i]+rH-tops[i+1])}
+  // teks
+  x.textAlign='left';x.textBaseline='middle';x.fillStyle='#050505';
+  lines.forEach((l,i)=>x.fillText(l,x0,top+lh*(i+.5)));
+  // pegangan seleksi
+  if(n){
+    x.fillStyle='#a7b3ea';
+    const yS=n>1?Math.min(tops[0]+lh*1.5,tops[n-1]+rH-24):tops[0]+rH/2;
+    rr(x,x0-24,yS-24,18,48,9);x.fill();
+    const lw=ws[n-1]||ws[0]||0;
+    x.beginPath();x.arc(x0+lw+8,tops[n-1]+rH+18,16,0,6.283);x.fill();
+  }
+  ftrLow(x,L,pi,'#000',H-78);
+}
+Object.assign(DES,{
+  seltext:{name:'iOS Select Text',cw:860,ch:880,pad:0,row:64,tph:0,tpv:0,stat:36,smax:120,smin:46,sm:52,font:FONT_SEL,draw:drawSelText}
+});
+
+// ====== DESAIN: BRAT (hijau neon, teks hitam huruf kecil rata kiri, rapat & pipih, agak buram) ======
+const FONT_BR="'Helvetica Neue',Helvetica,Arial,'Liberation Sans','Open Sans',system-ui,sans-serif";
+function drawBrat(cv,c,pi,L){
+  const x=cv.getContext('2d'),F=FONT_BR,SQ=.78,PX=56,Y0=70;L=L||layout(c);pi=pi||0;
+  x.clearRect(0,0,W,H);x.fillStyle='#8ACE00';x.fillRect(0,0,W,H);
+  const isImg=pi<L.nImg,first=!isImg&&pi===L.nImg;
+  if(isImg){drawContain(x,IMGC[L.imgs[pi]],PX,Y0,W-PX*2,1100);ftrLow(x,L,pi,'#000',H-78);return}
+  const rowH=L.d.row/1.42,rows=[];if(first){if(L.to)rows.push('untuk '+L.to.toLowerCase());if(L.from)rows.push('dari '+L.from.toLowerCase())}
+  const rh=rows.length*rowH,lines=L.pages[pi-L.nImg]||[],lh=L.size*1.02,top=Y0+rh;
+  x.save();if('filter' in x)x.filter='blur(1px)';
+  x.fillStyle='#000';x.textAlign='left';x.textBaseline='middle';
+  x.font='400 46px '+F;
+  rows.forEach((r,i)=>{x.save();x.translate(PX,Y0+rowH*(i+.5));x.scale(SQ,1);x.fillText(fit(x,r,1100),0,0);x.restore()});
+  x.font='400 '+L.size+'px '+F;
+  lines.forEach((l,i)=>{x.save();x.translate(PX,top+lh*(i+.5));x.scale(SQ,1);x.fillText(l.toLowerCase().replace(/'/g,'\u2019'),0,0);x.restore()});
+  x.restore();
+  ftrLow(x,L,pi,'#000',H-78);
+}
+Object.assign(DES,{
+  brat:{name:'Brat',cw:1050,ch:1576,pad:0,row:85,tph:0,tpv:0,stat:36,smax:190,smin:52,sm:56,font:FONT_BR,draw:drawBrat}
+});
+
 
 
 // ====== CAROUSEL (geser ke kanan seperti feed Instagram) ======
@@ -2688,13 +2757,14 @@ $('#hgSave').onclick=async()=>{
 
 // ====== EFEK TAHUN BARU ======
 async function loadGate(){
-  const {data,error}=await sb.from('app_settings').select('key,value').in('key',['home_gate','home_intro']);
+  const {data,error}=await sb.from('app_settings').select('key,value').in('key',['home_gate','home_intro','home_daily']);
   if(error){toast('Gagal memuat pengaturan animasi: '+error.message);return}
   const off=k=>(data||[]).some(r=>r.key===k&&r.value&&r.value.on===false);
-  $('#gtOn').checked=!off('home_gate');$('#inOn').checked=!off('home_intro');$('#gtOn').disabled=off('home_intro');$('#gtOn').closest('.tg').classList.toggle('dis',off('home_intro'));
+  $('#gtOn').checked=!off('home_gate');$('#dyOn').checked=!off('home_daily');$('#inOn').checked=!off('home_intro');[$('#gtOn'),$('#dyOn')].forEach(i=>{i.disabled=off('home_intro');i.closest('.tg').classList.toggle('dis',off('home_intro'))});
 }
 $('#gtOn').onchange=async e=>{const cb=e.target;if(!await saveSetting('home_gate',{on:cb.checked}))cb.checked=!cb.checked;else toast(cb.checked?'Gerbang masuk aktif':'Gerbang masuk dimatikan')};
-$('#inOn').onchange=async e=>{const cb=e.target;if(!await saveSetting('home_intro',{on:cb.checked}))cb.checked=!cb.checked;else{$('#gtOn').disabled=!cb.checked;$('#gtOn').closest('.tg').classList.toggle('dis',!cb.checked);toast(cb.checked?'Animasi masuk aktif':'Animasi masuk mati')}};
+$('#dyOn').onchange=async e=>{const cb=e.target;if(!await saveSetting('home_daily',{on:cb.checked}))cb.checked=!cb.checked;else toast(cb.checked?'Sekali sehari aktif':'Tampil setiap kunjungan')};
+$('#inOn').onchange=async e=>{const cb=e.target;if(!await saveSetting('home_intro',{on:cb.checked}))cb.checked=!cb.checked;else{[$('#gtOn'),$('#dyOn')].forEach(i=>{i.disabled=!cb.checked;i.closest('.tg').classList.toggle('dis',!cb.checked)});toast(cb.checked?'Animasi masuk aktif':'Animasi masuk mati')}};
 async function loadNy(){
   const {data,error}=await sb.from('app_settings').select('value').eq('key','bg_effect').limit(1);
   if(error){toast('Gagal memuat pengaturan efek: '+error.message);return}
