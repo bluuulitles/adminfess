@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
 <title>Admin Confess</title>
 <style>
 :root{--bg:#f2f2f7;--card:#fff;--tx:#000;--mut:#6c6c70;--ac:#007aff;--bd:rgba(60,60,67,.29);--fill:rgba(118,118,128,.12);--ok:#34c759;--err:#ff3b30;--bar:rgba(249,249,249,.86)}
@@ -2838,7 +2840,8 @@ function renderBs(){
   $('#bsOn').checked=BS.on;$('#bsAuto').checked=BS.autoplay;$('#bsShuf').checked=BS.shuffle;
   $('#bsVol').value=BS.volume;$('#bsVolV').textContent=BS.volume+'%';
   $('#bsAdd').disabled=BS.tracks.length>=BS_MAX;
-  $('#bsMsg').textContent=BS.tracks.length?BS.tracks.filter(t=>t.active!==false).length+' dari '+BS.tracks.length+' lagu aktif. Pengunjung bisa memutarnya lewat kotak lagu di beranda.':'';
+  {const act=BS.tracks.filter(t=>t.active!==false),mb=t=>(t.size||0)/1048576,tot=BS.tracks.reduce((s,t)=>s+mb(t),0),avg=act.length?act.reduce((s,t)=>s+mb(t),0)/act.length:0;
+  $('#bsMsg').textContent=BS.tracks.length?act.length+' dari '+BS.tracks.length+' lagu aktif  ·  '+tot.toFixed(1)+' MB'+(avg>0.5?'  ·  ±'+Math.floor(5120/avg).toLocaleString('id-ID')+' kunjungan per 5 GB':''):''}
   const l=$('#bsList');l.textContent='';
   if(!BS.tracks.length){const e=document.createElement('div');e.className='empty';e.style.padding='28px 24px';e.textContent='Belum ada lagu';l.appendChild(e);return}
   BS.tracks.forEach((t,i)=>{
@@ -2896,7 +2899,7 @@ function renderBs(){
         renderBs();toast('Cover dihapus')},'del']]);
       cvr.appendChild(rm)}
     bx.append(cvr,cvf);
-    const meta=document.createElement('div');meta.className='bsmeta';meta.textContent=(t.file?t.file+'  ·  ':'')+bsFmt(t.dur)+(t.size?'  ·  '+(t.size/1048576).toFixed(1)+' MB':'');bx.appendChild(meta);
+    const meta=document.createElement('div');meta.className='bsmeta';meta.textContent=(t.file?t.file+'  ·  ':'')+bsFmt(t.dur)+(t.size?'  ·  '+(t.size/1048576).toFixed(1)+' MB'+(t.size>8*1048576?'  ·  Besar':''):'');bx.appendChild(meta);
     row.append(pb,bx);
     const ac=document.createElement('div');ac.className='acts';
     const sw=document.createElement('label');sw.className='sw';
@@ -2953,13 +2956,14 @@ function bsDur(file){
 $('#bsAdd').onclick=()=>$('#bsFile').click();
 $('#bsFile').onchange=async e=>{
   const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
-  const btn=$('#bsAdd');btn.disabled=true;let ok=0,msg='';
+  const btn=$('#bsAdd');btn.disabled=true;let ok=0,msg='',big='';
   for(let k=0;k<fs.length;k++){
     if(BS.tracks.length>=BS_MAX){msg='Maksimal '+BS_MAX+' lagu';break}
     const f=fs[k];$('#bsMsg').textContent='Mengunggah '+(k+1)+'/'+fs.length+': '+f.name+'…';
     if(!/^audio\//.test(f.type)&&!/\.(mp3|m4a|aac|ogg|oga|opus|wav|webm)$/i.test(f.name)){msg=f.name+' bukan file audio';continue}
     if(f.size>BS_MB*1048576){msg=f.name+' lebih dari '+BS_MB+' MB';continue}
     const dur=await bsDur(f);if(dur<0){msg=f.name+' tidak bisa dibaca browser';continue}
+    if(f.size>8*1048576)big=f.name+' besar ('+(f.size/1048576).toFixed(1)+' MB). Kompres ke MP3 128 kbps agar hemat kuota';
     const ext=(f.name.split('.').pop()||'mp3').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'mp3';
     try{
       const up=await bsUpload(f,'bs-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.'+ext);
@@ -2968,7 +2972,7 @@ $('#bsFile').onchange=async e=>{
     }catch(err){msg='Gagal mengunggah '+f.name+': '+(err&&err.message||err)+(/bucket/i.test(String(err&&err.message))?' (buat bucket "music" dulu, lihat backsound-storage.sql)':'')}
   }
   if(ok&&!await saveBs()){BS.tracks.splice(BS.tracks.length-ok,ok);msg='Gagal menyimpan daftar lagu';ok=0}
-  renderBs();if(msg)toast(msg);else if(ok)toast(ok+' lagu ditambahkan');
+  renderBs();if(!msg&&big)msg=big;if(msg)toast(msg);else if(ok)toast(ok+' lagu ditambahkan');
 };
 $('#bsOn').onchange=async e=>{BS.on=e.target.checked;if(!await saveBs(BS.on?'Backsound aktif':'Backsound dimatikan')){BS.on=!BS.on;e.target.checked=BS.on}};
 $('#bsAuto').onchange=async e=>{BS.autoplay=e.target.checked;if(!await saveBs(BS.autoplay?'Putar langsung aktif':'Putar langsung mati')){BS.autoplay=!BS.autoplay;e.target.checked=BS.autoplay}};
