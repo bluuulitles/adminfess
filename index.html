@@ -320,10 +320,13 @@ details[open].grp summary::after{transform:rotate(90deg)}
       <div class="adg"><button class="go" id="admGo" type="button">Mulai online</button></div>
     </div>
     <h2 class="gh">Confess</h2>
-    <div class="stk"><div class="seg"><button type="button" class="on" data-f="todo">Antrean</button><button type="button" data-f="fin">Selesai</button></div></div>
+    <div class="stk"><div class="seg" style="grid-template-columns:repeat(3,1fr)"><button type="button" class="on" data-f="todo">Antrean</button><button type="button" data-f="fin">Selesai</button><button type="button" data-f="rej">Ditolak</button></div></div>
     <div id="list"></div>
     <div class="msg" id="cnt" style="text-align:center">Memuat…</div>
     <div class="acts" style="margin-bottom:8px"><button class="btn" id="ref" type="button">Muat ulang</button><button class="btn" id="banList" type="button">Daftar ban &amp; blokir</button></div>
+    <h2 class="gh">Hashtag caption<small>Hashtag topik (misalnya #UTYFESScerita) ditambahkan otomatis. Instagram membatasi 5 hashtag per postingan.</small></h2>
+    <div class="grp" style="padding:12px 16px"><textarea id="tagIn" rows="3" maxlength="300" aria-label="Hashtag caption" style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;border:0;background:none;color:inherit;resize:vertical"></textarea></div>
+    <div class="acts" style="margin-bottom:8px"><button class="btn pri" id="tagSave" type="button">Simpan hashtag</button></div>
   </section>
 
   <section id="kol" class="hide">
@@ -437,6 +440,11 @@ details[open].grp summary::after{transform:rotate(90deg)}
 <label for="bmR">Alasan (tampil di layar pengguna)</label><textarea id="bmR" maxlength="300" placeholder="Contoh: Spam / konten melanggar aturan"></textarea>
 <div class="row"><button type="button" id="bmX">Batal</button><button type="button" class="go" id="bmOk">Terapkan</button></div>
 </div></div>
+<div class="bnm" id="rj" role="dialog" aria-modal="true" aria-label="Tolak menfess"><div>
+<h3>Tolak menfess</h3><div class="sub">Pengirim bisa melihat alasan ini di Menfess saya.</div>
+<label for="rjR">Alasan penolakan</label><textarea id="rjR" maxlength="300" placeholder="Contoh: Memuat nomor HP orang lain"></textarea>
+<div class="row"><button type="button" id="rjX">Batal</button><button type="button" class="go" id="rjOk">Tolak</button></div>
+</div></div>
 <div class="as" id="as" role="dialog" aria-modal="true" aria-label="Opsi confess"><div><div class="grp" id="asl" style="margin:0"></div><button type="button" id="asx">Batal</button></div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -473,14 +481,24 @@ async function copyText(t){ // salin ke clipboard (harus dipanggil langsung saat
 const TOPIK_IC={cerita:'<path d="M4 6c2.6-1 5.2-.8 8 .9 2.8-1.7 5.4-1.9 8-.9v12.4c-2.6-1-5.2-.8-8 .9-2.8-1.7-5.4-1.9-8-.9z"/><path d="M12 6.9v12.4"/>',tanya:'<path d="M6 4.5h12a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5h-5.5L8.5 20v-3.5H6A2.5 2.5 0 0 1 3.5 14V7A2.5 2.5 0 0 1 6 4.5z"/><path d="M9.9 9.3a2.2 2.2 0 1 1 3.4 1.8c-.8.5-1.3.9-1.3 1.7"/><circle cx="12" cy="14.2" r=".5" fill="currentColor"/>',kehilangan:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/><path d="M8.3 10.5h4.4"/>',confess:'<path d="M12 20.2s-7.5-4.5-7.5-10.3A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.5c0 5.8-7.5 10.3-7.5 10.3z"/>'};
 const TOPIK={cerita:'Cerita',tanya:'Tanya',kehilangan:'Kehilangan',confess:'Confess'};
 function topicOf(c){const t=String(c.topic||'').toLowerCase();return TOPIK[t]?t:'cerita'}
-function hashtags(t){return '#UTYFESS'+t+' #UTYFESS #forfunconfess #dmfordeletion'}
-function fullCaption(c){ // isi confess (+ lokasi/kontak untuk Kehilangan), lalu paragraf baru berisi hashtag
+let TAGS='#UTYFESS #forfunconfess #dmfordeletion'; // bisa diubah admin (app_settings.hashtags)
+function hashtags(t){return ('#UTYFESS'+t+' '+TAGS).trim()}
+function cleanTags(v){return [...new Set(String(v).split(/[\s,#]+/).filter(Boolean))].map(w=>'#'+w).join(' ')}
+async function loadTags(){
+  const {data,error}=await sb.from('app_settings').select('value').eq('key','hashtags').limit(1);
+  const v=!error&&data&&data[0]&&data[0].value;
+  if(v&&typeof v.text==='string')TAGS=v.text;
+  const i=$('#tagIn');if(document.activeElement!==i)i.value=TAGS;
+}
+function fullCaption(c){ // untuk/dari (jika diisi), isi confess (+ lokasi/kontak untuk Kehilangan), lalu hashtag
+  const to=(c.to_name??c.to??'').toString().trim(),from=(c.from_name??c.from??'').toString().trim(),head=[];
+  if(to)head.push('untuk: '+to);if(from&&!/^anonim$/i.test(from))head.push('dari: '+from);
   const m=(c.message??c.msg??'').toString().trim(),t=topicOf(c),ex=[];
   if(t==='kehilangan'){
     const l=(c.location||'').toString().trim(),k=(c.contact||'').toString().trim();
     if(l)ex.push('Lokasi: '+l);if(k)ex.push('Kontak: '+k);
   }
-  return m+(ex.length?'\n\n'+ex.join('\n'):'')+'\n\n'+hashtags(t);
+  return (head.length?head.join('\n')+'\n\n':'')+m+(ex.length?'\n\n'+ex.join('\n'):'')+'\n\n'+hashtags(t);
 }
 function topicChip(c){
   const t=topicOf(c),e=document.createElement('div');e.className='tpc';
@@ -2288,9 +2306,23 @@ document.addEventListener('click',e=>{if(e.target.id==='banList'){
   if(!BANROWS.length){toast('Tidak ada ban/blokir aktif.');return}
   openAs(BANROWS.map(b=>['Cabut #'+b.device_code+' — '+banInfo(b),()=>revokeBan(b)]));
 }});
+function rejectForm(c){
+  $('#rjR').value='';$('#rj').classList.add('on');$('#rjR').focus();
+  $('#rjX').onclick=()=>$('#rj').classList.remove('on');
+  $('#rjOk').onclick=async()=>{
+    const reason=$('#rjR').value.trim();if(!reason){toast('Isi alasannya dulu.');return}
+    if(await setReject(c,reason)){$('#rj').classList.remove('on');toast('Menfess ditolak')}
+  };
+}
+async function setReject(c,reason){ // reason null = batalkan penolakan
+  const {data,error}=await sb.from('confess').update({reject_reason:reason,rejected_at:reason?new Date().toISOString():null}).eq('id',c.id).select();
+  if(error||!data||!data.length){toast('Gagal menyimpan. Cek apakah tolak.sql sudah dijalankan.');return false}
+  load();return true;
+}
 function devColor(code){let h=0;for(const ch of code)h=(h*31+ch.charCodeAt(0))%360;return 'hsl('+h+',55%,42%)'}
 async function load(){
   await READY;
+  await loadTags();
   const {data,error}=await sb.from('confess').select('*').order('created_at',{ascending:false});
   if(error){$('#cnt').textContent='Gagal memuat data.';return}
   $('#cnt').textContent=data.length+' confess masuk';
@@ -2343,9 +2375,11 @@ async function load(){
     };
     const btn=(t,cls,fn)=>{const b=document.createElement('button');b.type='button';b.className='btn '+cls;b.textContent=t;b.onclick=fn;return b};
     const acts=document.createElement('div');acts.className='acts';
-    acts.append(btn('Bagikan ke IG','pri',share));
+    const rej=!!c.rejected_at;
+    if(!rej)acts.append(btn('Bagikan ke IG','pri',share));
     const r2=document.createElement('div');r2.className='r2';
-    if(!fin)r2.append(btn('Tandai selesai','',()=>setDone(c,true)));
+    if(rej)r2.append(btn('Batalkan penolakan','',()=>setReject(c,null)));
+    else if(!fin)r2.append(btn('Tandai selesai','',()=>setDone(c,true)),btn('Tolak','',()=>rejectForm(c)));
     const m=btn('Opsi lainnya','',more);m.setAttribute('aria-label','Opsi lainnya');r2.append(m);
     acts.append(r2);
     const head=document.createElement('div');head.className='ph';
@@ -2363,23 +2397,32 @@ async function load(){
       dc.onclick=()=>devMenu(c.device_code);
       head.append(dc);
     }
-    box.append(head,car,acts);list.appendChild(box);
+    box.append(head,car);
+    if(rej){const w=document.createElement('div');w.style.cssText='margin-top:10px;font-size:14px;overflow-wrap:anywhere';w.textContent='Ditolak: '+(c.reject_reason||'');box.append(w)}
+    box.append(acts);list.appendChild(box);
   };
-  const todo=data.filter(c=>!isDone(c)),fin=data.filter(isDone);
+  const rejected=data.filter(c=>c.rejected_at),todo=data.filter(c=>!c.rejected_at&&!isDone(c)),fin=data.filter(c=>!c.rejected_at&&isDone(c));
+  document.querySelector('[data-f=rej]').textContent='Ditolak ('+rejected.length+')';
   document.querySelector('[data-f=todo]').textContent='Antrean ('+todo.length+')';
   document.querySelector('[data-f=fin]').textContent='Selesai ('+fin.length+')';
   $('#cnt').textContent=data.length+' confess masuk';
-  const isFin=curF==='fin';let show=isFin?fin:todo;
+  const isFin=curF==='fin',isRej=curF==='rej';let show=isRej?rejected:isFin?fin:todo;
   if(devFilter){show=data.filter(c=>c.device_code===devFilter);
     const bar=document.createElement('div');bar.className='devbar';bar.textContent='Filter perangkat #'+devFilter+' ('+show.length+' confess, semua status) · ketuk untuk reset';
     bar.onclick=()=>{devFilter='';load()};list.appendChild(bar)}
-  show.forEach(c=>build(c,isFin));
-  if(!show.length){const e=document.createElement('div');e.className='empty';e.textContent=isFin?'Belum ada confess yang selesai.':'Antrean kosong. Semua sudah diposting.';list.appendChild(e)}
+  show.forEach(c=>build(c,devFilter?isDone(c):isFin));
+  if(!show.length){const e=document.createElement('div');e.className='empty';e.textContent=isRej?'Belum ada menfess yang ditolak.':isFin?'Belum ada confess yang selesai.':'Antrean kosong. Semua sudah diposting.';list.appendChild(e)}
 }
 let curF='todo',authed=false;
 document.querySelectorAll('#dash .seg button').forEach(b=>b.onclick=()=>{
   curF=b.dataset.f;document.querySelectorAll('#dash .seg button').forEach(x=>x.classList.toggle('on',x===b));load();
 });
+$('#tagSave').onclick=async()=>{
+  const text=cleanTags($('#tagIn').value);
+  if(!await saveSetting('hashtags',{text}))return;
+  TAGS=text;$('#tagIn').value=text;
+  toast(text.split(' ').filter(Boolean).length>4?'Disimpan, tapi total hashtag lebih dari 5':'Hashtag disimpan');load();
+};
 function closeAs(){$('#as').classList.remove('on')}
 function openAs(items){
   const l=$('#asl');l.textContent='';
